@@ -2980,12 +2980,31 @@ header.main-header .container {
 /*** 	   19. About Us Page css      ***/
 /****************************************/
 
+/* images/page-header-bg-image.jpg is the template's placeholder: a flat grey slab with
+   "1920 x 768" printed across it, which was the backdrop to the page title on 27 pages.
+   Until there is real Saint Roman photography to put here, a brand gradient is better than
+   a grey slab that says it is a placeholder — the title is the point of this block, and the
+   gradient keeps the white heading legible at any viewport width without a contrast gamble
+   on whatever image lands later.
+
+   To use a photograph instead: drop it in as images/page-header-bg-image.jpg and add
+   background-image back to this rule, over the gradient so the gradient stays as a tint:
+     background-image: linear-gradient(180deg, rgba(22,24,29,0.78) 0%, rgba(22,24,29,0.88) 100%),
+                       url('../images/page-header-bg-image.jpg');
+   The overlay is what keeps white text readable; don't drop it.
+
+   Padding is down from 120px: at a 70px uppercase heading the old value made every inner
+   page open with roughly a third of a screen of empty colour. */
 .page-header {
-	background-image: url('../images/page-header-bg-image.jpg');
+	background-color: var(--primary-color);
+	background-image:
+		radial-gradient(760px 420px at 82% 120%, rgba(198, 166, 100, 0.20) 0%, rgba(198, 166, 100, 0) 72%),
+		radial-gradient(900px 340px at 10% -10%, rgba(198, 166, 100, 0.16) 0%, rgba(198, 166, 100, 0) 68%),
+		linear-gradient(160deg, #22252E 0%, #16181D 52%, #0D0F13 100%);
 	background-repeat: no-repeat;
 	background-size: cover;
 	background-position: center center;
-	padding: 120px 0;
+	padding: 78px 0;
 }
 
 .page-header-box h1 {
@@ -8432,7 +8451,7 @@ ul.view-order-product-info-list li span {
 	}
 
 	.page-header {
-		padding: 90px 0;
+		padding: 52px 0;
 	}
 
 	.page-header-box h1 {

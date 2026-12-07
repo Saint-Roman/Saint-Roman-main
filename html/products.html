@@ -434,14 +434,14 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-12">
+                    <!-- The heading read "Premium watch" on every products, category and tag
+                         view — a leftover from the template's demo store, and the page's only
+                         <h1>. It is set from the same filter state that drives the breadcrumb
+                         and the result count below. The static breadcrumb that used to sit
+                         here is gone: the live one in the results header is the real trail,
+                         and the page was rendering both. -->
                     <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Premium watch</h1>
-                        <nav class="wow fadeInUp">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="./">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Premium watch</li>
-                            </ol>
-                        </nav>
+                        <h1 class="text-anime-style-3" data-cursor="-opaque" id="products-title">All Products</h1>
                     </div>
                 </div>
             </div>
@@ -514,14 +514,11 @@
                                         <span>Filter</span>
                                         <span class="filter-drawer-open-count" id="filter-drawer-open-count"></span>
                                     </button>
-                                    <div class="product-category-result-pagination">
-                                        <ul>
-                                            <li><a href="#">1</a></li>
-                                            <li><a href="#">6</a></li>
-                                            <li><a href="#">11</a></li>
-                                            <li><a href="#">15</a></li>
-                                        </ul>
-                                    </div>
+                                    <!-- Filled with "N of M products" once /products responds.
+                                         Was four hardcoded href="#" page numbers (1, 6, 11, 15)
+                                         that flashed on every load before the real count
+                                         replaced them. -->
+                                    <div class="product-category-result-pagination"></div>
                                     <div class="product-category-sorting-list">
                                         <!-- Each value is the ?sort= the API takes, so there is no lookup table
                                              between the two to fall out of step. The old list offered Popularity,
@@ -967,7 +964,19 @@
 
                                     // Renders the results heading as a breadcrumb trail (Home / Men's Fashion)
                                     // instead of a plain "Showing results for X, Y" sentence.
+                                    // The page heading names the same place the breadcrumb ends on,
+                                    // so /category/women-s-fashion gets <h1>Women's Fashion</h1>
+                                    // rather than one fixed title for every listing.
+                                    function renderPageTitle(hasFilters) {
+                                        var titleEl = document.getElementById('products-title');
+                                        if (!titleEl) return;
+                                        var trail = hasFilters ? activeFilterCrumbs() : [];
+                                        titleEl.textContent = trail.length ? trail[trail.length - 1].label : 'All Products';
+                                        document.title = titleEl.textContent + ' - Saint Roman';
+                                    }
+
                                     function renderResultsBreadcrumb(hasFilters) {
+                                        renderPageTitle(hasFilters);
                                         var trail = hasFilters ? activeFilterCrumbs() : [];
                                         var crumbs = [{ label: 'Home', href: '/' }].concat(trail.length ? trail : [{ label: 'All Products' }]);
                                         return crumbs.map(function (crumb, i) {
