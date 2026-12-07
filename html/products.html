@@ -176,9 +176,9 @@
                     <!-- Header Search Form Box Start -->
                     <div class="header-search-form-box">
                         <!-- Header Search Form Start -->
-                        <form class="header-search-form" id="headerForm" action="#" method="POST">
+                        <form class="header-search-form" id="headerForm" action="/products" method="GET" role="search">
                             <div class="form-group">
-                                <input type="text" name="product" class="form-control"
+                                <input type="search" name="q" id="headerSearchInput" aria-label="Search products" class="form-control"
                                     placeholder="Search By Products..." required>
                                 <button type="submit" class="header-search-btn"><i
                                         class="fa-solid fa-magnifying-glass"></i></button>
@@ -584,6 +584,11 @@
                                         category: initialCategory || null,
                                         tags: (initialTag || '').split(',').filter(Boolean),
                                         colors: (initialParams.get('color') || '').split(',').filter(Boolean),
+                                        // ?q= is what the header search box submits (GET /products?q=…).
+                                        // It is a filter like any other here, so it survives sorting,
+                                        // pagination and facet changes instead of being lost on the
+                                        // first click after searching.
+                                        q: (initialParams.get('q') || '').trim() || null,
                                         sort: initialParams.get('sort') || null,
                                         price: (initialParams.get('price_min') || initialParams.get('price_max'))
                                             ? (initialParams.get('price_min') || '') + '-' + (initialParams.get('price_max') || '')
@@ -698,6 +703,7 @@
                                     // filter can be dropped without resetting the rest.
                                     function appliedFilters() {
                                         var out = [];
+                                        if (state.q) out.push({ key: 'q', value: state.q, label: 'Search: \u201c' + state.q + '\u201d' });
                                         if (state.category) out.push({ key: 'category', value: state.category, label: categoryLabel(state.category) });
                                         if (state.price) out.push({ key: 'price', value: state.price, label: priceLabel(state.price) });
                                         state.tags.forEach(function (t) { out.push({ key: 'tags', value: t, label: readableLabel(t) }); });
@@ -877,6 +883,7 @@
                                             var cv = chip.getAttribute('data-chip-value');
                                             if (ck === 'category') state.category = null;
                                             else if (ck === 'price') state.price = null;
+                                            else if (ck === 'q') { state.q = null; setSearchBox(''); }
                                             else {
                                                 var i = state[ck].indexOf(cv);
                                                 if (i !== -1) state[ck].splice(i, 1);
@@ -932,6 +939,7 @@
                                             if (pr.min) params.set('price_min', pr.min);
                                             if (pr.max) params.set('price_max', pr.max);
                                         }
+                                        if (state.q) params.set('q', state.q);
                                         if (state.sort) params.set('sort', state.sort);
                                         if (state.offset > 0) params.set('page', Math.floor(state.offset / PAGE_SIZE) + 1);
 
@@ -1017,6 +1025,7 @@
                                     function loadProducts(append) {
                                         appending = append;
                                         var params = new URLSearchParams();
+                                        if (state.q) params.set('q', state.q);
                                         if (state.category) params.set('category', state.category);
                                         if (state.tags.length) params.set('tag', state.tags.join(','));
                                         if (state.colors.length) params.set('color', state.colors.join(','));
@@ -1037,7 +1046,7 @@
                                                 var products = data.products || [];
                                                 total = data.total || 0;
 
-                                                var hasFilters = state.category || state.tags.length || state.colors.length || state.price;
+                                                var hasFilters = state.q || state.category || state.tags.length || state.colors.length || state.price;
                                                 if (headingEl) {
                                                     headingEl.innerHTML = renderResultsBreadcrumb(hasFilters);
                                                 }
@@ -1083,12 +1092,34 @@
                                                 }
                                             })
                                             .catch(function (err) {
-                                                listEl.innerHTML = '<p>Could not load products (' + err.message + ').</p>';
+                                                // Shoppers get a plain-language message and a way out; the raw
+                                                // error text goes to the console for us, never on the page
+                                                // ("Failed to fetch" means nothing to a customer). The pager and
+                                                // Load More are cleared too — otherwise the template's hardcoded
+                                                // "1 / 6 / 11 / 15" pager stays on screen under the error,
+                                                // implying results exist.
+                                                if (window.console && console.error) console.error('products load failed:', err);
+                                                listEl.innerHTML =
+                                                    '<div class="products-empty">' +
+                                                    '<h3>We couldn&rsquo;t load the collection</h3>' +
+                                                    '<p>Something went wrong at our end. Please check your connection and try again.</p>' +
+                                                    '<div class="products-empty-actions">' +
+                                                    '<button type="button" class="products-empty-btn" data-empty-retry="1">Try again</button>' +
+                                                    '</div></div>';
+                                                if (paginationEl) paginationEl.innerHTML = '';
+                                                var lm = loadMoreLink || document.querySelector('.product-learn-more-btn a');
+                                                if (lm) lm.style.display = 'none';
                                             });
                                     }
 
+                                    function setSearchBox(value) {
+                                        var box = document.getElementById('headerSearchInput');
+                                        if (box) box.value = value || '';
+                                    }
+
                                     function resetAllFilters() {
-                                        state = { category: null, tags: [], colors: [], sort: null, price: null, offset: 0 };
+                                        setSearchBox('');
+                                        state = { q: null, category: null, tags: [], colors: [], sort: null, price: null, offset: 0 };
                                         if (sortEl) sortEl.value = '';  // "Newest First"
                                         expandedSections = {};
                                         syncUrl();
@@ -1145,6 +1176,7 @@
                                             var dv = drop.getAttribute('data-empty-value');
                                             if (dk === 'category') state.category = null;
                                             else if (dk === 'price') state.price = null;
+                                            else if (dk === 'q') { state.q = null; setSearchBox(''); }
                                             else {
                                                 var i = state[dk].indexOf(dv);
                                                 if (i !== -1) state[dk].splice(i, 1);
@@ -1154,6 +1186,7 @@
                                             return;
                                         }
                                         if (e.target.closest && e.target.closest('[data-empty-clear]')) resetAllFilters();
+                                        if (e.target.closest && e.target.closest('[data-empty-retry]')) loadProducts(false);
                                     });
 
                                     var clearAllLink = document.querySelector('.product-category-filter-clear-btn a');
@@ -1205,7 +1238,7 @@
                                                 // that the real category name is available, so it self-corrects
                                                 // regardless of which request finished first.
                                                 if (headingEl) {
-                                                    var hasFilters = state.category || state.tags.length || state.colors.length || state.price;
+                                                    var hasFilters = state.q || state.category || state.tags.length || state.colors.length || state.price;
                                                     headingEl.innerHTML = renderResultsBreadcrumb(hasFilters);
                                                 }
                                             })
@@ -1222,6 +1255,7 @@
                                         if (sortEl.value !== state.sort) state.sort = null;
                                     }
 
+                                    setSearchBox(state.q);
                                     loadFacets();
                                     loadProducts(false);
 

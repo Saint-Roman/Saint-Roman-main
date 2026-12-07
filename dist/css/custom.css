@@ -69,7 +69,16 @@
 	--divider-color: #16181D1A;
 	--dark-divider-color: #FFFFFF1A;
 	--error-color: rgb(230, 87, 87);
+	--star-color: #FFB800;
 	--default-font: 'Overused Grotesk';
+	/* Brand gold, used as the site's real accent color (CTAs, active states, icon-circle
+	   hovers) instead of leaving gold confined to the logo itself. -dark is a richer, more
+	   saturated "metallic gold" (not just a darker/muted tone) for borders and fills that sit
+	   under a white icon/arrow glyph — it still clears the 3:1 contrast a graphical element
+	   needs against white, just vividly gold rather than brownish. The bright shade is for
+	   fills with no glyph on top, where even that 3:1 floor doesn't apply. */
+	--gold-color: #C6A664;
+	--gold-color-dark: #B8860B;
 }
 
 /****************************************/
@@ -151,7 +160,12 @@ a:focus {
 }
 
 .container {
-	max-width: 1300px;
+	/* Centered at 1300px, a 1920px-wide window had 310px of dead margin on
+	   each side before any content started (plus the 15px column gutter,
+	   325px total before "Filter By"). Widened so that margin shrinks on
+	   large screens without the page going edge-to-edge — kept in step with
+	   the header/nav's own max-width below so everything still lines up. */
+	max-width: 1440px;
 }
 
 .container,
@@ -234,8 +248,8 @@ a:focus {
 	line-height: 1em;
 	text-transform: capitalize;
 	background: transparent;
-	border: 1px solid var(--accent-color);
-	color: var(--accent-color);
+	border: 1px solid var(--gold-color-dark);
+	color: var(--primary-color);
 	border-radius: 5px;
 	padding: 15px 56px 15px 16px;
 	overflow: hidden;
@@ -245,8 +259,12 @@ a:focus {
 	z-index: 0;
 }
 
+/* Fills bright gold on hover (not the muted/dark shade above — that one is sized for AA text
+   contrast on a plain background, not for a hover fill), so the text switches to dark instead
+   of the previous white, the same light-background/dark-text pairing .btn-highlighted:hover
+   already uses below. */
 .btn-default:hover {
-	color: var(--white-color);
+	color: var(--primary-color);
 }
 
 .btn-default::before {
@@ -257,7 +275,7 @@ a:focus {
 	width: 40px;
 	height: 40px;
 	transform: translateY(-50%);
-	background-color: var(--accent-color);
+	background-color: var(--gold-color-dark);
 	background-image: url('../images/arrow-white.svg');
 	background-repeat: no-repeat;
 	background-position: center center;
@@ -280,7 +298,7 @@ a:focus {
 	bottom: 0;
 	width: 0;
 	height: 100%;
-	background: var(--accent-color);
+	background: var(--gold-color);
 	transition: all 0.4s ease-in-out;
 	z-index: -1;
 }
@@ -301,7 +319,7 @@ a:focus {
 }
 
 .btn-default.btn-highlighted:hover:before {
-	background-color: var(--accent-color);
+	background-color: var(--gold-color-dark);
 	background-image: url('../images/arrow-white.svg');
 }
 
@@ -359,28 +377,40 @@ a:focus {
 	justify-content: center;
 }
 
-.loading-container,
-.loading {
+.loading-container {
 	height: 120px;
 	position: relative;
 	width: 120px;
-	border-radius: 100%;
-}
-
-.loading-container {
 	margin: 40px auto;
 }
 
-.loading {
+/* Two rings, layered: a static gray track (.loading-ring, an SVG circle — doesn't rotate) plus
+   a bigger, thin black ring around the outside of it (.loading-outer-ring) that rotates. The
+   outer ring is plain CSS border, not a stroke: two opposite sides colored and two left
+   transparent, so turning it reads as a half-colored ring sweeping around — the same look the
+   original single-ring spinner had before today's changes, just moved outside the gray ring
+   instead of replacing it, and with no gray track of its own. */
+.loading-ring {
+	display: block;
+}
+
+.loading-ring-track {
+	fill: none;
+	stroke: var(--divider-color);
+	stroke-width: 2;
+}
+
+.loading-outer-ring {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 140px;
+	height: 140px;
+	margin: -70px 0 0 -70px;
+	border-radius: 50%;
 	border: 1px solid transparent;
 	border-color: transparent var(--primary-color) transparent var(--primary-color);
 	animation: rotate-loading 1.5s linear 0s infinite normal;
-	transform-origin: 50% 50%;
-}
-
-.loading-container:hover .loading,
-.loading-container .loading {
-	transition: all 0.5s ease-in-out;
 }
 
 #loading-icon {
@@ -458,7 +488,7 @@ a:focus {
 	left: 16px;
 	top: 50%;
 	transform: translateY(-50%);
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 	border-radius: 50%;
 	width: 6px;
 	height: 6px;
@@ -496,7 +526,7 @@ a:focus {
 }
 
 .dark-section .section-title .section-sub-title::before {
-	background: var(--white-color);
+	background: var(--gold-color);
 }
 
 .dark-section .section-title h1,
@@ -584,7 +614,7 @@ header.main-header .container {
 
 .header-action-box {
 	width: 100%;
-	max-width: 1300px;
+	max-width: 1440px;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -647,7 +677,7 @@ header.main-header .container {
 }
 
 .header-search-form .form-group .header-search-btn:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .header-action-details {
@@ -687,7 +717,7 @@ header.main-header .container {
 
 .main-menu .navbar-collapse {
 	width: 100%;
-	max-width: 1300px;
+	max-width: 1440px;
 	margin: 0 auto;
 	padding: 0 15px;
 	gap: 20px;
@@ -798,7 +828,7 @@ header.main-header .container {
 
 .main-menu ul ul .nav-item .nav-link:hover,
 .main-menu ul ul .nav-item .nav-link:focus {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 	background-color: transparent;
 	padding: 8px 20px 8px 23px !important;
 }
@@ -867,7 +897,7 @@ header.main-header .container {
 
 .main-menu .mega-menu-box {
 	width: 100%;
-	max-width: 1300px;
+	max-width: 1440px;
 	margin: 0 auto;
 	display: flex;
 	flex-wrap: wrap;
@@ -924,7 +954,7 @@ header.main-header .container {
 }
 
 .main-menu .mega-menu-link ul li a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .mega-menu-items-list {
@@ -1396,7 +1426,7 @@ header.main-header .container {
 }
 
 .section-footer-text p a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .section-footer-text ul {
@@ -1650,7 +1680,7 @@ header.main-header .container {
 	right: 0;
 	bottom: 0;
 	left: 0;
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 	border-radius: 50%;
 	width: 100%;
 	height: 100%;
@@ -1736,7 +1766,7 @@ header.main-header .container {
 
 .our-product-filter-nav ul li a.active-btn,
 .our-product-filter-nav ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .product-item-list .product-item-box {
@@ -1768,6 +1798,9 @@ header.main-header .container {
 	aspect-ratio: 1 / 1.273;
 	object-fit: cover;
 	border-radius: 10px 10px 0 0;
+	/* A thin edge so a product photo on a plain/white background doesn't blend into the page
+	   around it — easier to tell where one card's image ends and the next begins. */
+	border: 1px solid var(--divider-color);
 }
 
 .product-item-action {
@@ -1810,7 +1843,7 @@ header.main-header .container {
 }
 
 .product-item-action ul li a:hover {
-	background-color: var(--primary-color);
+	background-color: var(--gold-color-dark);
 }
 
 .product-item-action ul li a img {
@@ -1823,20 +1856,6 @@ header.main-header .container {
 	filter: brightness(0) invert(1);
 }
 
-.product-item.highlighted-box .product-item-header::before {
-	content: 'Save 50%';
-	position: absolute;
-	top: 15px;
-	left: 15px;
-	font-size: 12px;
-	font-weight: 500;
-	color: var(--white-color);
-	background: var(--primary-color);
-	border-radius: 5px;
-	padding: 7px 12px;
-	z-index: 1;
-}
-
 /* Zivame-style aggregate rating badge ("4.3 ★ (12)") — replaces the old row of 5 static
    fa-star icons, which never reflected a product's actual rating. Filled in by
    homepage-dynamic-sections.js / product-single-dynamic.js / products.html's inline script;
@@ -1845,10 +1864,12 @@ header.main-header .container {
    see the "Product Item Image End" markup comment across index.html/product-single.html and
    productCard() in products.html) — that header is position:relative + overflow:hidden, the
    same container .product-item-action's hover icons already use, so this overlays the product
-   photo itself (bottom-left) instead of floating in the text content below it. */
+   photo itself instead of floating in the text content below it. Pinned to the top-left
+   (not bottom-left) so it doesn't collide with .product-item-action's hover icons, which
+   slide up over the bottom of the image. */
 .product-item-rating {
 	position: absolute;
-	bottom: 15px;
+	top: 15px;
 	left: 15px;
 	z-index: 2;
 	display: inline-flex;
@@ -1885,7 +1906,7 @@ header.main-header .container {
 
 .product-item-rating i,
 .rating-badge i {
-	color: var(--primary-color);
+	color: var(--star-color);
 	font-size: 11px;
 }
 
@@ -1914,6 +1935,7 @@ header.main-header .container {
 
 .product-item-price h3 {
 	font-size: 22px;
+	color: #333333;
 }
 
 .product-item-price h3 span {
@@ -2130,7 +2152,7 @@ header.main-header .container {
 	bottom: 0;
 	left: 0;
 	background-color: var(--secondary-color);
-	border: 1px solid var(--primary-color);
+	border: 1px solid var(--gold-color-dark);
 	border-radius: 50%;
 	width: 100%;
 	height: 100%;
@@ -2461,7 +2483,7 @@ header.main-header .container {
 
 .social-feed-item:hover .icon-box a {
 	color: var(--white-color);
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 }
 
 /****************************************/
@@ -2851,7 +2873,7 @@ header.main-header .container {
 
 .footer-logo img {
 	width: 100%;
-	max-width: 153px;
+	max-width: 260px;
 }
 
 .footer-payment-options ul {
@@ -2916,9 +2938,8 @@ header.main-header .container {
 }
 
 .footer-social-links ul li a:hover {
-	color: var(--primary-color);
-	border-color: var(--white-color);
-	background-color: var(--white-color);
+	color: var(--white-color);
+	background-color: var(--gold-color-dark);
 }
 
 .footer-social-links ul li a i {
@@ -3009,7 +3030,7 @@ header.main-header .container {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background-color: var(--primary-color);
+	background-color: var(--gold-color-dark);
 	border-radius: 100px;
 	transform: scale(0);
 	width: 100%;
@@ -3408,8 +3429,8 @@ header.main-header .container {
 }
 
 .team-item-social-list ul li a:hover {
-	background: var(--white-color);
-	color: var(--primary-color);
+	background: var(--gold-color-dark);
+	color: var(--white-color);
 }
 
 .team-item-social-list ul li a i {
@@ -3487,7 +3508,7 @@ header.main-header .container {
 	right: 0;
 	bottom: 0;
 	background-color: var(--white-color);
-	border: 1px solid var(--primary-color);
+	border: 1px solid var(--gold-color-dark);
 	border-radius: 100px;
 	transform: scale(0);
 	width: 100%;
@@ -3562,7 +3583,7 @@ header.main-header .container {
 
 .page-pagination ul li.active a,
 .page-pagination ul li a:hover {
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 	color: var(--white-color);
 }
 
@@ -3768,7 +3789,7 @@ header.main-header .container {
 }
 
 .post-tags .tag-links a:hover {
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 	color: var(--white-color);
 }
 
@@ -3805,7 +3826,7 @@ header.main-header .container {
 }
 
 .post-social-sharing ul li:hover a {
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 	color: var(--white-color);
 }
 
@@ -3819,7 +3840,10 @@ header.main-header .container {
 /****************************************/
 
 .page-products {
-	padding: 100px 0;
+	/* Was 100px, almost the whole gap between the dark banner above and
+	   "Filter By" — bigger than the breathing room any fashion listing page
+	   actually needs there. */
+	padding: 60px 0;
 }
 
 .page-single-sidebar {
@@ -3870,6 +3894,27 @@ header.main-header .container {
 	font-size: 18px;
 }
 
+/* Results heading as a breadcrumb trail (Home / Men's Fashion / Winter) instead of a plain
+   "Showing results for X, Y" sentence — built by renderResultsBreadcrumb() in products.html. */
+.product-category-filter-title .breadcrumb {
+	margin: 0;
+}
+
+.product-category-filter-title .breadcrumb-item,
+.product-category-filter-title .breadcrumb-item a {
+	font-size: 18px;
+	text-transform: capitalize;
+}
+
+.product-category-filter-title .breadcrumb-item a {
+	color: var(--text-color);
+}
+
+.product-category-filter-title .breadcrumb-item.active {
+	color: var(--gold-color-dark);
+	font-weight: 600;
+}
+
 .product-category-filter-clear-btn a {
 	font-size: 16px;
 	color: var(--text-color);
@@ -3877,7 +3922,7 @@ header.main-header .container {
 }
 
 .product-category-filter-clear-btn a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .product-category-item-title {
@@ -3905,14 +3950,38 @@ header.main-header .container {
 }
 
 .product-category-item ul li input[type=checkbox] {
-	width: 20px;
-	height: 20px;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
 	accent-color: var(--primary-color);
 }
 
 .product-category-item ul li label {
 	flex: 1;
+	display: flex;
+	align-items: center;
 	cursor: pointer;
+}
+
+/* Muted, lighter count ("(3)") so the eye lands on the option name first — the same
+   convention Zivame/M&S/H&M use instead of bolding the count the same as the label. */
+.facet-count {
+	color: var(--text-color);
+	font-weight: 400;
+	font-size: 13px;
+	margin-left: 4px;
+}
+
+/* Small color swatch dot before each Color option (Zivame/M&S/H&M-style), so colors read
+   at a glance instead of as plain text in a long list — see colorSwatch() in products.html. */
+.facet-color-swatch {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 1px solid var(--divider-color);
+	margin-right: 8px;
+	flex-shrink: 0;
 }
 
 .product-category-item-title {
@@ -3925,7 +3994,7 @@ header.main-header .container {
 
 .product-category-item-title::after {
 	content: "\f107";
-	font-family: "Font Awesome 6 Free";
+	font-family: 'Font Awesome 7 Free';
 	font-weight: 900;
 	font-size: 16px;
 	transition: transform 0.3s ease-in-out;
@@ -3949,6 +4018,511 @@ header.main-header .container {
 
 .product-category-item.collapsed ul {
 	max-height: 0;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Filter sidebar — applied chips, capped groups, swatch/pill grids, drawer
+
+   The facet panel used to render every value of every group, fully expanded,
+   one option per line: against a real catalogue that is ~2,100px over 45 rows,
+   so Color buried Size below the fold and the sticky sidebar was taller than
+   the viewport it was meant to stick inside. These rules follow what the large
+   fashion retailers settled on — a removable chip per active filter, a capped
+   list with "+ N more", colors as swatches and sizes as pills in grids, and a
+   drawer instead of a stacked column on narrow screens.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.facet-body {
+	overflow: hidden;
+	max-height: 2000px;
+	transition: max-height 0.3s ease-in-out;
+}
+
+/* The panel scrolls its own overflow, so it draws the OS scrollbar — a full-width
+   grey gutter hard against the facet labels, which is the most prominent thing in
+   the sidebar and belongs to none of the design. Slim it to a thin neutral track
+   that only darkens on hover, the convention for an in-panel scroll region.
+   scrollbar-width/-color cover Firefox; the ::-webkit- rules cover Chrome, Edge
+   and Safari. Both are progressive — where neither applies the default bar is
+   still drawn and the panel still scrolls. */
+#filter-panel .product-category-item-list {
+	scrollbar-width: thin;
+	scrollbar-color: var(--divider-color) transparent;
+}
+
+#filter-panel .product-category-item-list::-webkit-scrollbar {
+	width: 6px;
+}
+
+#filter-panel .product-category-item-list::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+#filter-panel .product-category-item-list::-webkit-scrollbar-thumb {
+	background-color: var(--divider-color);
+	border-radius: 999px;
+}
+
+#filter-panel .product-category-item-list::-webkit-scrollbar-thumb:hover {
+	background-color: #c4c4c4;
+}
+
+/* Denser than the page's generic sidebar rhythm: 20px between every option and a
+   22px group heading is right for a short link list, but across five facet groups
+   it spends most of the panel on whitespace. Scoped to #filter-panel so the other
+   pages sharing .page-single-sidebar keep their original spacing. */
+#filter-panel .product-category-item {
+	margin-bottom: 22px;
+	padding-bottom: 22px;
+}
+
+#filter-panel .product-category-item-title {
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	margin-bottom: 14px;
+}
+
+#filter-panel .product-category-item ul li {
+	margin-bottom: 12px;
+	font-size: 14px;
+}
+
+#filter-panel .product-category-item ul li input[type=checkbox],
+#filter-panel .product-category-item ul li input[type=radio] {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--primary-color);
+}
+
+.product-category-item.collapsed .facet-body {
+	max-height: 0;
+}
+
+/* Visually-hidden text that still reaches a screen reader (the chips' "Remove
+   filter X", where the × glyph alone says nothing out loud). */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ── Applied filter chips ─────────────────────────────────────────────── */
+.facet-applied {
+	border-bottom: 1px solid var(--divider-color);
+	margin-bottom: 25px;
+	padding-bottom: 20px;
+}
+
+.facet-applied-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 12px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text-color);
+}
+
+.facet-applied-clear {
+	background: none;
+	border: none;
+	padding: 0;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--gold-color-dark);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.facet-chip-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.facet-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background-color: var(--secondary-color);
+	border: 1px solid var(--divider-color);
+	border-radius: 999px;
+	padding: 6px 12px;
+	font-size: 13px;
+	line-height: 1.2;
+	color: var(--primary-color);
+	cursor: pointer;
+	transition: all 0.2s ease-in-out;
+}
+
+.facet-chip:hover {
+	border-color: var(--gold-color-dark);
+	color: var(--gold-color-dark);
+}
+
+.facet-chip-x {
+	font-size: 16px;
+	line-height: 1;
+}
+
+/* ── "+ N more" ───────────────────────────────────────────────────────── */
+.facet-more {
+	background: none;
+	border: none;
+	padding: 0;
+	margin-top: 14px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--gold-color-dark);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* ── Color swatch grid ────────────────────────────────────────────────── */
+/* Two columns of swatch + name rather than one checkbox per line: an 18-color
+   palette is 9 rows instead of 18, and the dot carries the recognition so the
+   name is only confirmation. */
+.facet-swatch-grid {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 12px;
+}
+
+.facet-swatch-grid li {
+	margin: 0;
+	position: relative;
+}
+
+.facet-swatch-grid input[type=checkbox] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	margin: 0;
+}
+
+.facet-swatch-grid label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	padding: 5px 10px 5px 5px;
+	font-size: 14px;
+	cursor: pointer;
+	transition: all 0.2s ease-in-out;
+}
+
+.facet-swatch-grid label:hover {
+	border-color: var(--divider-color);
+}
+
+.facet-swatch-grid input:checked + label {
+	border-color: var(--primary-color);
+	background-color: var(--secondary-color);
+	font-weight: 600;
+}
+
+/* Keyboard focus has to be visible on its own, since the real checkbox is
+   hidden and :hover/:checked are the only other cues. */
+.facet-swatch-grid input:focus-visible + label {
+	outline: 2px solid var(--gold-color-dark);
+	outline-offset: 2px;
+}
+
+.facet-swatch-dot {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 1px solid var(--divider-color);
+	flex-shrink: 0;
+}
+
+.facet-swatch-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A facet value that nothing currently matches stays listed and stays clickable —
+   it is a legitimate way to change direction — but reads as unavailable so the eye
+   skips it while scanning for something productive. */
+#filter-panel li.is-empty label {
+	opacity: 0.45;
+}
+
+#filter-panel li.is-empty label:hover {
+	opacity: 0.7;
+}
+
+/* ── Loading skeleton ─────────────────────────────────────────────────── */
+/* Holds the panel's height while /facets is in flight. prefers-reduced-motion
+   drops the shimmer and leaves the static blocks. */
+.facet-skeleton-group {
+	border-bottom: 1px solid var(--divider-color);
+	margin-bottom: 22px;
+	padding-bottom: 22px;
+}
+
+.facet-skeleton-title,
+.facet-skeleton-row {
+	display: block;
+	border-radius: 4px;
+	background: linear-gradient(90deg, #efefef 25%, #f7f7f7 50%, #efefef 75%);
+	background-size: 200% 100%;
+	animation: facet-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.facet-skeleton-title {
+	width: 45%;
+	height: 13px;
+	margin-bottom: 18px;
+}
+
+.facet-skeleton-row {
+	width: 80%;
+	height: 11px;
+	margin-bottom: 14px;
+}
+
+.facet-skeleton-row:nth-child(3) { width: 65%; }
+.facet-skeleton-row:nth-child(4) { width: 72%; }
+.facet-skeleton-row:last-child { margin-bottom: 0; }
+
+@keyframes facet-skeleton-shimmer {
+	0% { background-position: 200% 0; }
+	100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.facet-skeleton-title,
+	.facet-skeleton-row {
+		animation: none;
+		background: #efefef;
+	}
+}
+
+/* ── Empty results ────────────────────────────────────────────────────── */
+/* A filter combination that matches nothing is a normal state on a small
+   catalogue, not an error — it gets the same treatment every large retailer
+   gives it: say what matched nothing, and put the way out in reach. */
+.products-empty {
+	max-width: 520px;
+	padding: 40px 0 20px;
+}
+
+.products-empty h3 {
+	font-size: 20px;
+	margin-bottom: 10px;
+}
+
+.products-empty p {
+	color: var(--text-color);
+	margin-bottom: 20px;
+}
+
+.products-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.products-empty-btn {
+	background-color: var(--primary-color);
+	color: var(--white-color);
+	border: 1px solid var(--primary-color);
+	border-radius: 8px;
+	padding: 11px 18px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s ease-in-out;
+}
+
+.products-empty-btn:hover {
+	background-color: var(--gold-color-dark);
+	border-color: var(--gold-color-dark);
+}
+
+.products-empty-btn.is-ghost {
+	background-color: transparent;
+	color: var(--primary-color);
+	border-color: var(--divider-color);
+}
+
+.products-empty-btn.is-ghost:hover {
+	border-color: var(--primary-color);
+	color: var(--primary-color);
+}
+
+/* ── Desktop: let the panel scroll itself instead of the page ─────────── */
+/* .page-single-sidebar is already position:sticky, but a panel taller than the
+   viewport has nothing to stick to — it just scrolls away. Capping it to the
+   viewport and scrolling the overflow internally is what makes sticky mean
+   anything here. */
+@media only screen and (min-width: 992px) {
+	#filter-panel {
+		max-height: calc(100vh - 60px);
+		display: flex;
+		flex-direction: column;
+	}
+
+	#filter-panel .product-category-item-list {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-right: 12px;
+	}
+
+	.filter-drawer-close,
+	.filter-drawer-footer,
+	.filter-drawer-open {
+		display: none !important;
+	}
+}
+
+/* ── Mobile/tablet: the panel becomes a drawer ────────────────────────── */
+.filter-drawer-open {
+	display: none;
+	align-items: center;
+	gap: 8px;
+	background-color: var(--white-color);
+	border: 1px solid var(--divider-color);
+	border-radius: 8px;
+	padding: 8px 14px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--primary-color);
+	cursor: pointer;
+}
+
+.filter-drawer-open img {
+	width: 16px;
+	height: 16px;
+}
+
+.filter-drawer-open-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background-color: var(--primary-color);
+	color: var(--white-color);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.filter-drawer-close {
+	display: none;
+	background: none;
+	border: none;
+	font-size: 28px;
+	line-height: 1;
+	padding: 0 4px;
+	color: var(--primary-color);
+	cursor: pointer;
+}
+
+.filter-drawer-footer {
+	display: none;
+}
+
+.filter-drawer-backdrop {
+	position: fixed;
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.45);
+	z-index: 1040;
+}
+
+.filter-drawer-backdrop[hidden] {
+	display: none;
+}
+
+@media only screen and (max-width: 991px) {
+	.filter-drawer-open {
+		display: inline-flex;
+	}
+
+	#filter-panel {
+		position: fixed;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		width: min(92vw, 380px);
+		background-color: var(--white-color);
+		z-index: 1050;
+		margin: 0;
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		transform: translateX(-100%);
+		transition: transform 0.3s ease-in-out;
+		visibility: hidden;
+	}
+
+	#filter-panel.is-open {
+		transform: translateX(0);
+		visibility: visible;
+		box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+	}
+
+	#filter-panel .product-category-item-list {
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.filter-drawer-close {
+		display: block;
+	}
+
+	.filter-drawer-footer {
+		display: block;
+		border-top: 1px solid var(--divider-color);
+		padding-top: 15px;
+		margin-top: 15px;
+	}
+
+	.filter-drawer-apply {
+		width: 100%;
+		background-color: var(--primary-color);
+		color: var(--white-color);
+		border: none;
+		border-radius: 8px;
+		padding: 14px;
+		font-size: 15px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	body.filter-drawer-locked {
+		overflow: hidden;
+	}
+}
+
+@media only screen and (max-width: 575px) {
+	.facet-swatch-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 .product-item-list-box .product-category-filter-header {
@@ -3993,7 +4567,7 @@ header.main-header .container {
 }
 
 .product-category-result-pagination ul li a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .product-category-sorting-list .form-select {
@@ -4041,43 +4615,24 @@ header.main-header .container {
 
 .product-single-breadcrumb-list ol {
 	margin: 0;
-	gap: 15px 55px;
+	gap: 8px 0;
 }
 
 .product-single-breadcrumb-list ol li {
-	position: relative;
 	color: var(--text-color);
 	padding: 0;
 }
 
-.product-single-breadcrumb-list .breadcrumb li::before {
-	content: '';
-	position: absolute;
-	right: -34px;
-	top: 50%;
-	transform: translateY(-50%);
-	background: url('../images/arrow-right-long.svg') no-repeat;
-	background-position: center center;
-	background-size: cover;
-	width: 14px;
-	height: 14px;
-	padding: 0;
-}
-
-.product-single-breadcrumb-list .breadcrumb li:last-child:before {
-	display: none;
-}
-
-.product-single-breadcrumb-list .breadcrumb-item+.breadcrumb-item {
-	padding: 0;
-}
-
-.product-single-breadcrumb-list .breadcrumb-item+.breadcrumb-item::before {
-	content: '';
-}
-
 .product-single-breadcrumb-list .breadcrumb li a {
 	color: inherit;
+}
+
+/* Plain "/" divider (Bootstrap's own default) instead of the arrow-icon separator this
+   template shipped with — matches the Home / Category / ... breadcrumb style already used
+   on the products listing page (.product-category-filter-title .breadcrumb). */
+.product-single-breadcrumb-list .breadcrumb-item.active {
+	color: var(--gold-color-dark);
+	font-weight: 600;
 }
 
 .product-single-info-box {
@@ -4123,6 +4678,9 @@ header.main-header .container {
 	border-radius: 10px;
 	aspect-ratio: 1 / 1.275;
 	object-fit: cover;
+	/* Same reasoning as .product-item-image img above — a thin edge so the thumbnail strip
+	   stays easy to make out against the page's white background. */
+	border: 1px solid var(--divider-color);
 }
 
 .product-single-image-item {
@@ -4139,6 +4697,7 @@ header.main-header .container {
 	width: 100%;
 	aspect-ratio: 1 / 1.265;
 	object-fit: cover;
+	border: 1px solid var(--divider-color);
 }
 
 .product-single-info-content {
@@ -4179,6 +4738,13 @@ header.main-header .container {
 .product-single-description p {
 	font-size: 16px;
 	margin-bottom: 20px;
+	/* products.short_description is meant to be a 2-3 line teaser, but this caps it at 3
+	   lines regardless of what ends up in that field, rather than trusting length alone. */
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
 }
 
 .product-single-description p:last-child {
@@ -4211,38 +4777,24 @@ header.main-header .container {
 	height: 24px;
 	border-radius: 50%;
 	cursor: pointer;
-}
-
-.product-item-variant-colors .color-variant.black {
-	background: var(--primary-color);
-}
-
-.product-item-variant-colors .color-variant.gray {
-	background: var(--divider-color);
-}
-
-.product-item-variant-colors .color-variant.light {
-	background: rgb(from var(--accent-color) r g b / 40%);
-}
-
-.product-item-variant-colors .color-variant.accent {
-	background: var(--text-color);
-}
-
-.product-item-variant-colors .color-variant.pink {
-	background: rgb(from var(--error-color) r g b / 50%);
+	box-sizing: border-box;
+	/* Every swatch gets a visible edge, not just a bare background — renderVariantPicker()
+	   (js/product-single-dynamic.js) sets the fill from the admin's own colour text (e.g.
+	   "white", "ivory"), and with no edge of its own a light/white swatch was indistinguishable
+	   from this page's white background even before selecting it. */
+	border: 1px solid var(--divider-color);
 }
 
 .product-item-variant-colors input:checked+.color-variant {
-	border: 4px solid transparent;
-}
-
-.product-item-variant-colors input:checked+.color-variant::after {
-	content: "";
-	position: absolute;
-	inset: -3px;
-	border-radius: 50%;
-	border: 3px solid var(--white-color);
+	/* --swatch-ring-color is set inline per swatch (renderVariantPicker(),
+	   js/product-single-dynamic.js): each colour's own ring, except white, which gets a thin
+	   black ring there instead of a literally invisible white-on-white one. An outline (not a
+	   second border + ::after ring) so the ring is the exact same shape and gap for every swatch
+	   — the previous approach sized a transparent border and an inset ::after ring just slightly
+	   short of each other, which left a sliver where the swatch's OWN background showed through
+	   as an accidental "ring", rather than a deliberate one. */
+	outline: 2px solid var(--swatch-ring-color, var(--gold-color-dark));
+	outline-offset: 3px;
 }
 
 .product-single-item-size,
@@ -4362,7 +4914,7 @@ header.main-header .container {
 }
 
 .product-single-action ul li a:hover {
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 }
 
 .product-single-action ul li a img {
@@ -4379,7 +4931,7 @@ header.main-header .container {
    same treatment as the existing :hover rules above, just kept on via a class instead of only
    while the pointer is over the icon. */
 .product-single-action ul li a.active {
-	background: var(--primary-color);
+	background: var(--gold-color-dark);
 }
 
 .product-single-action ul li a.active img {
@@ -4484,7 +5036,7 @@ header.main-header .container {
 .product-step-nav ul li .nav-link.active,
 .product-step-nav ul li .nav-link:hover {
 	background: transparent;
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .product-step-nav ul li .nav-link::before {
@@ -4571,7 +5123,7 @@ header.main-header .container {
 }
 
 .ratings-summary-score h2 i {
-	color: var(--accent-color);
+	color: var(--star-color);
 	font-size: 30px;
 }
 
@@ -4603,7 +5155,7 @@ header.main-header .container {
 }
 
 .ratings-summary-bar-label i {
-	color: var(--accent-color);
+	color: var(--star-color);
 	font-size: 11px;
 }
 
@@ -4650,7 +5202,7 @@ header.main-header .container {
 }
 
 .customer-review-item-star-pill i {
-	color: var(--accent-color);
+	color: var(--star-color);
 	font-size: 10px;
 }
 
@@ -5204,7 +5756,7 @@ header.main-header .container {
 }
 
 .order-summary-shipment-info a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .order-checkout-button .btn-default {
@@ -5278,7 +5830,7 @@ h2.order-sidebar-item-title {
 }
 
 .order-receive-sidebar-item ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .order-receive-box ul li {
@@ -5840,7 +6392,7 @@ li.order-receive-content-list-title {
 }
 
 .my-account-sidebar-item ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .my-account-sidebar-item ul li img {
@@ -5868,7 +6420,7 @@ li.order-receive-content-list-title {
 }
 
 .account-dashboard-detail-box p a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 p.account-dashboard-detail-title {
@@ -6048,7 +6600,7 @@ ul.view-order-product-info-list li span {
 }
 
 .view-order-address-item ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 /****************************************/
@@ -6111,7 +6663,7 @@ ul.view-order-product-info-list li span {
 }
 
 .account-address-item-title p a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .account-address-item-title p a img {
@@ -6311,7 +6863,7 @@ ul.view-order-product-info-list li span {
 }
 
 .wishlist-item-action a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .wishlist-content-button {
@@ -6362,7 +6914,7 @@ ul.view-order-product-info-list li span {
 }
 
 .login-content-form-btn a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .login-form-info p {
@@ -6380,7 +6932,7 @@ ul.view-order-product-info-list li span {
 }
 
 .login-form-info p a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .signup-form-btn {
@@ -6448,7 +7000,7 @@ ul.view-order-product-info-list li span {
 }
 
 .page-category-list ul li a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .page-category-list ul li a::before {
@@ -6520,7 +7072,7 @@ ul.view-order-product-info-list li span {
 }
 
 .sidebar-cta-box ul li a:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .sidebar-cta-box ul li a img {
@@ -6553,7 +7105,7 @@ ul.view-order-product-info-list li span {
 }
 
 .privacy-policy-entry-header p a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .privacy-policy-entry-item {
@@ -6593,7 +7145,7 @@ ul.view-order-product-info-list li span {
 }
 
 .privacy-policy-entry-item .section-title ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .privacy-policy-entry-item-content-box {
@@ -6657,7 +7209,7 @@ ul.view-order-product-info-list li span {
 }
 
 .privacy-policy-entry-item-content-box ul li a:hover {
-	color: var(--accent-color);
+	color: var(--gold-color-dark);
 }
 
 .privacy-policy-entry-item-content-box ul.contact-list-box {
@@ -6808,7 +7360,7 @@ ul.view-order-product-info-list li span {
 	right: 0;
 	bottom: 0;
 	left: 0;
-	background-color: var(--primary-color);
+	background-color: var(--gold-color-dark);
 	border-radius: 50%;
 	width: 100%;
 	height: 100%;
@@ -6887,12 +7439,43 @@ ul.view-order-product-info-list li span {
 
 .contact-us-social-links ul li a:hover {
 	color: var(--white-color);
-	background-color: var(--primary-color);
+	background-color: var(--gold-color-dark);
 }
 
 .contact-us-social-links ul li a i {
 	font-size: 18px;
 	color: inherit;
+}
+
+/* Social icon hover fills with each platform's own brand color instead of the shared gold —
+   covers every place these icons appear (footer, team cards, the contact page follow-list,
+   and the homepage social-feed overlay icons). Each rule is already more specific than the
+   plain ":hover" rule it overrides (an extra :has()), so source order doesn't matter here. */
+.footer-social-links ul li a:hover:has(.fa-facebook-f),
+.team-item-social-list ul li a:hover:has(.fa-facebook-f),
+.contact-us-social-links ul li a:hover:has(.fa-facebook-f),
+.social-feed-item:hover .icon-box a:has(.fa-facebook-f) {
+	background: #1877F2;
+}
+
+.footer-social-links ul li a:hover:has(.fa-instagram),
+.team-item-social-list ul li a:hover:has(.fa-instagram),
+.contact-us-social-links ul li a:hover:has(.fa-instagram),
+.social-feed-item:hover .icon-box a:has(.fa-instagram) {
+	background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.footer-social-links ul li a:hover:has(.fa-x-twitter),
+.team-item-social-list ul li a:hover:has(.fa-x-twitter),
+.contact-us-social-links ul li a:hover:has(.fa-x-twitter),
+.social-feed-item:hover .icon-box a:has(.fa-x-twitter) {
+	background: #000000;
+}
+
+.footer-social-links ul li a:hover:has(.fa-pinterest-p),
+.team-item-social-list ul li a:hover:has(.fa-pinterest-p),
+.contact-us-social-links ul li a:hover:has(.fa-pinterest-p) {
+	background: #E60023;
 }
 
 .contact-us-form {
@@ -7672,10 +8255,6 @@ ul.view-order-product-info-list li span {
 		font-size: 20px;
 	}
 
-	.product-item.highlighted-box .product-item-header::before {
-		padding: 5px 8px;
-	}
-
 	.intro-video-bg-video {
 		height: 500px;
 	}
@@ -7992,6 +8571,10 @@ ul.view-order-product-info-list li span {
 		padding: 50px 0;
 	}
 
+	/* products.html's filter panel opts out of this via #filter-panel (an id, so
+	   it wins on specificity regardless of order) and becomes an off-canvas
+	   drawer instead — see the filter-drawer rules earlier in this file. Every
+	   other page that shares this class still stacks in the flow. */
 	.page-single-sidebar {
 		position: initial;
 		margin: 0 0 30px;
@@ -8699,13 +9282,6 @@ ul.view-order-product-info-list li span {
 		left: -16px;
 	}
 
-	.product-item.highlighted-box .product-item-header::before {
-		top: 6px;
-		left: 6px;
-		font-size: 10px;
-		padding: 2px 5px;
-	}
-
 	.product-item-header {
 		margin-bottom: 15px;
 	}
@@ -9032,18 +9608,8 @@ ul.view-order-product-info-list li span {
 		width: calc(50% - 5px);
 	}
 
-	.product-single-breadcrumb-list ol {
-		gap: 10px 40px;
-	}
-
 	.product-single-breadcrumb-list ol li {
 		font-size: 14px;
-	}
-
-	.product-single-breadcrumb-list .breadcrumb li::before {
-		right: -24px;
-		width: 10px;
-		height: 10px;
 	}
 
 	.product-single-image-slider {
@@ -9689,7 +10255,7 @@ ul.view-order-product-info-list li span {
 }
 
 .compare-remove-btn:hover {
-	color: var(--primary-color);
+	color: var(--gold-color-dark);
 }
 
 .compare-add-placeholder {
@@ -9714,8 +10280,8 @@ ul.view-order-product-info-list li span {
 }
 
 .compare-add-placeholder:hover {
-	border-color: var(--primary-color);
-	color: var(--primary-color);
+	border-color: var(--gold-color-dark);
+	color: var(--gold-color-dark);
 }
 
 .compare-empty-state {

@@ -52,10 +52,11 @@ function ratingSummary(reviews) {
 //   ?size=M,L                   comma-separated, OR-matched against variant size
 //   ?price_min=&price_max=      on base_price
 //   ?sort=price_asc|price_desc|newest|rating_desc|reviews_desc
+//   ?q=black+bra                free-text search over name / description / brand / sku
 //   ?limit=&offset=             pagination (limit capped at 48)
 // All provided filters are combined with AND; multiple values within one filter are OR'd.
 router.get('/products', async (req, res) => {
-  const { category, tag, color, size, price_min, price_max, sort, limit, offset } = req.query;
+  const { category, tag, color, size, price_min, price_max, sort, limit, offset, q } = req.query;
 
   const needsVariantJoin = Boolean(color || size);
   // PostgREST embeds `product_variants` as a nested array per product (not a flattened join),
@@ -115,6 +116,22 @@ router.get('/products', async (req, res) => {
 
   if (price_min) query = query.gte('base_price', Number(price_min));
   if (price_max) query = query.lte('base_price', Number(price_max));
+
+  // ?q=<free text> — what the header search box sends. Matched case-insensitively as a
+  // substring against the fields a shopper would actually type: product name, brand, SKU and
+  // description. Commas, parentheses, dots and asterisks are stripped rather than escaped
+  // because PostgREST parses .or() as a comma-separated list wrapped in parens — an unescaped
+  // one of those silently turns the whole filter into a syntax error (HTTP 400), which would
+  // read to the shopper as "no results" rather than "bad query". Stripping them loses nothing
+  // for a search box; nobody searches for "(" on purpose.
+  if (q) {
+    const term = String(q).trim().replace(/[,().*%]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (term) {
+      query = query.or(
+        ['name', 'brand', 'sku', 'description'].map((col) => `${col}.ilike.*${term}*`).join(',')
+      );
+    }
+  }
 
   const pageLimit = Math.min(Number(limit) || 12, 48);
   const pageOffset = Math.max(Number(offset) || 0, 0);

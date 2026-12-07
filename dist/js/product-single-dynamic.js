@@ -96,9 +96,11 @@
         return values.filter(function (v, i) { return values.indexOf(v) === i; });
     }
 
-    function findVariant(variants, color, size) {
+    function findVariant(variants, color, size, cupSize) {
         return variants.filter(function (v) {
-            return (color === null || v.color === color) && (size === null || v.size === size);
+            return (color === null || v.color === color) &&
+                (size === null || v.size === size) &&
+                (cupSize === null || v.cup_size === cupSize);
         })[0] || null;
     }
 
@@ -106,18 +108,63 @@
         var variants = product.product_variants || [];
         var colors = uniqueValues(variants, 'color');
         var sizes = uniqueValues(variants, 'size');
+        // Band sizes are near-always plain numbers (32, 34, 36...) and read oddly in whatever
+        // order product_variants rows happen to come back in (34 before 32). Sort ascending
+        // whenever every value actually is one — left alone for non-numeric sizing (S/M/L, a
+        // "90-95" range) rather than risk a wrong order for those.
+        if (sizes.length > 1 && sizes.every(function (s) { return s !== '' && isFinite(Number(s)); })) {
+            sizes.sort(function (a, b) { return Number(a) - Number(b); });
+        }
+        // Second size dimension, bras only (Band Size + Cup/Type — Zivame/Marks & Spencer
+        // style). Whether this product HAS one at all (hasCupDimension) is global — some
+        // variant somewhere has a cup_size — but which cups are offered is always relative to
+        // whichever band (and, where set, colour) is currently picked, same as M&S: picking 40
+        // only offers the cups that band actually comes in, not every cup across every band.
+        var cupSizes = uniqueValues(variants, 'cup_size');
+        var hasCupDimension = cupSizes.length > 0;
+        // Set by renderCupOptionsForSize() below, read by updateSelection() so it can tell
+        // "cups exist for this band, just pick one" apart from "this band/colour has no cups at
+        // all" — the latter is an unavailable combination, not a prompt to do something.
+        var cupsAvailableForSelection = 0;
 
         var colorSection = document.getElementById('product-color-section');
         var colorOptions = document.getElementById('product-color-options');
         var sizeSection = document.getElementById('product-size-section');
         var sizeOptions = document.getElementById('product-size-options');
+        var cupSection = document.getElementById('product-cup-section');
+        var cupOptions = document.getElementById('product-cup-options');
         var message = document.getElementById('product-variant-message');
 
-        var selectedColor = colors[0] || null;
-        var selectedSize = sizes[0] || null;
+        // Defaults to whichever colour's photo is products.image_url — the same photo every
+        // listing card, the homepage and search results show for this product — not just
+        // colors[0] (whatever order product_variants rows happen to come back in). Opening a
+        // product on a different colour than the one just clicked is exactly the "wait, this
+        // isn't the one I picked" moment this avoids.
+        var primaryColorMatch = product.image_url
+            ? (product.product_images || []).filter(function (img) { return img.url === product.image_url; })[0]
+            : null;
+        var selectedColor = (primaryColorMatch && colors.indexOf(primaryColorMatch.color) !== -1)
+            ? primaryColorMatch.color
+            : (colors[0] || null);
+        // A bra's Cup/Type only makes sense once a Band Size is picked, so neither starts
+        // pre-selected here — Size shows first, empty, same as M&S; Cup only appears (filtered
+        // to whatever that band/colour actually has) once Size is clicked. A product with no
+        // cup dimension at all keeps the old behaviour: first Size pre-selected immediately.
+        var selectedSize = hasCupDimension ? null : (sizes[0] || null);
+        var selectedCupSize = null;
 
         function updateSelection() {
-            selectedVariant = findVariant(variants, selectedColor, selectedSize);
+            if (hasCupDimension && (!selectedSize || !selectedCupSize)) {
+                selectedVariant = null;
+                renderGalleryForColor(product, selectedColor);
+                if (message) {
+                    message.textContent = !selectedSize
+                        ? 'Please select a size.'
+                        : (cupsAvailableForSelection > 0 ? 'Please select a cup size.' : 'This combination is not available.');
+                }
+                return;
+            }
+            selectedVariant = findVariant(variants, selectedColor, selectedSize, selectedCupSize);
             renderGalleryForColor(product, selectedColor);
             if (!message) return;
             if (!selectedVariant) {
@@ -129,6 +176,37 @@
             }
         }
 
+        // Renders the Cup/Type row for whichever band size was just picked (or hides it, with
+        // size === null, before any band has been picked yet).
+        function renderCupOptionsForSize(size) {
+            if (!cupSection || !cupOptions) return;
+            var available = size
+                ? uniqueValues(variants.filter(function (v) {
+                    return v.size === size && (selectedColor === null || v.color === selectedColor);
+                }), 'cup_size')
+                : [];
+            cupsAvailableForSelection = available.length;
+
+            if (available.length === 0) {
+                cupSection.style.display = 'none';
+                cupOptions.innerHTML = '';
+                return;
+            }
+
+            cupSection.style.display = '';
+            cupOptions.innerHTML = available.map(function (cupSize, i) {
+                var safeCupSize = EllroaText.escapeHtml(cupSize);
+                return '<li><input type="radio" id="product-cup-' + i + '" name="CupSize" value="' + safeCupSize + '"><label for="product-cup-' + i + '">' + safeCupSize + '</label></li>';
+            }).join('');
+
+            available.forEach(function (cupSize, i) {
+                document.getElementById('product-cup-' + i).addEventListener('change', function () {
+                    selectedCupSize = cupSize;
+                    updateSelection();
+                });
+            });
+        }
+
         if (colorSection && colorOptions) {
             if (colors.length === 0) {
                 colorSection.style.display = 'none';
@@ -137,13 +215,29 @@
                 colorSection.style.display = '';
                 colorOptions.innerHTML = colors.map(function (color, i) {
                     var safeColor = EllroaText.escapeHtml(color);
-                    return '<input type="radio" name="color" id="product-color-' + i + '"' + (i === 0 ? ' checked' : '') + '>' +
-                        '<label for="product-color-' + i + '" class="color-variant" style="background:' + safeColor + '" title="' + safeColor + '"></label>';
+                    var isWhite = /^white$/i.test(String(color).trim());
+                    // The selected ring (CSS: input:checked + .color-variant) picks up this
+                    // swatch's own colour via --swatch-ring-color — except white, which gets a
+                    // thin black ring instead of a literally invisible white-on-white one.
+                    var ringColor = isWhite ? '#000000' : safeColor;
+                    // .color-variant's default border (var(--divider-color), a ~10%-opacity
+                    // dark tint) reads fine against a saturated swatch, but is still too faint
+                    // for white even unselected — override just the border colour for it.
+                    var idleBorder = isWhite ? ';border-color:#000000' : '';
+                    return '<input type="radio" name="color" id="product-color-' + i + '"' + (color === selectedColor ? ' checked' : '') + '>' +
+                        '<label for="product-color-' + i + '" class="color-variant" style="background:' + safeColor + ';--swatch-ring-color:' + ringColor + idleBorder + '" title="' + safeColor + '"></label>';
                 }).join('');
 
                 colors.forEach(function (color, i) {
                     document.getElementById('product-color-' + i).addEventListener('change', function () {
                         selectedColor = color;
+                        // A different colour can offer a different band/cup combination, so the
+                        // previously-picked cup may no longer be valid — re-evaluate rather than
+                        // leaving a stale selection on screen.
+                        if (hasCupDimension) {
+                            selectedCupSize = null;
+                            renderCupOptionsForSize(selectedSize);
+                        }
                         updateSelection();
                     });
                 });
@@ -158,16 +252,29 @@
                 sizeSection.style.display = '';
                 sizeOptions.innerHTML = sizes.map(function (size, i) {
                     var safeSize = EllroaText.escapeHtml(size);
-                    return '<li><input type="radio" id="product-size-' + i + '" name="Size" value="' + safeSize + '"' + (i === 0 ? ' checked' : '') + '><label for="product-size-' + i + '">' + safeSize + '</label></li>';
+                    var checked = hasCupDimension ? '' : (i === 0 ? ' checked' : '');
+                    return '<li><input type="radio" id="product-size-' + i + '" name="Size" value="' + safeSize + '"' + checked + '><label for="product-size-' + i + '">' + safeSize + '</label></li>';
                 }).join('');
 
                 sizes.forEach(function (size, i) {
                     document.getElementById('product-size-' + i).addEventListener('change', function () {
                         selectedSize = size;
+                        if (hasCupDimension) {
+                            selectedCupSize = null;
+                            renderCupOptionsForSize(size);
+                        }
                         updateSelection();
                     });
                 });
             }
+        }
+
+        if (hasCupDimension) {
+            // selectedSize starts null, so this just hides the row until a band is picked.
+            renderCupOptionsForSize(selectedSize);
+        } else if (cupSection) {
+            cupSection.style.display = 'none';
+            if (cupOptions) cupOptions.innerHTML = '';
         }
 
         updateSelection();
@@ -635,7 +742,20 @@
             document.getElementById('product-breadcrumb').textContent = product.name;
             document.getElementById('product-title').textContent = product.name;
             document.getElementById('product-category').textContent = product.category ? product.category.name : '';
-            document.getElementById('product-description').textContent = product.description || '';
+
+            // Breadcrumb's middle crumb: the real category ("Home / Women's Fashion / <product>"),
+            // matching the category-aware breadcrumb products.html already shows — instead of a
+            // generic "Products" link that was the same for every product regardless of category.
+            var categoryCrumb = document.getElementById('product-breadcrumb-category');
+            if (categoryCrumb && product.category) {
+                categoryCrumb.textContent = product.category.name;
+                categoryCrumb.href = '/category/' + encodeURIComponent(product.category.slug);
+            }
+            // products.short_description (server/supabase/phase19_product_short_description.sql) —
+            // a separate, shorter field the admin writes for this one spot, kept apart from
+            // products.description (the full text in the "Product Description" tab below) so the
+            // two never repeat the same wording.
+            document.getElementById('product-description').textContent = product.short_description || '';
             document.getElementById('product-price').innerHTML = price + ' ' + compareAt;
             document.getElementById('product-sku').textContent = product.slug;
             document.getElementById('product-categories-detail').textContent = product.category ? product.category.name : 'Uncategorized';
