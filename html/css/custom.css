@@ -10390,3 +10390,93 @@ ul.view-order-product-info-list li span {
 	line-height: 1.6;
 	color: var(--text-color);
 }
+
+
+/* My Account dashboard summary — real order data, replacing a page that previously showed
+   only a sentence of boilerplate and nothing about the shopper's actual orders. */
+.account-dashboard-summary {
+	margin-top: 28px;
+	border-top: 1px solid var(--divider-color);
+	padding-top: 24px;
+}
+
+.account-dashboard-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 40px;
+	margin-bottom: 28px;
+}
+
+.account-dashboard-stat strong {
+	display: block;
+	font-size: 30px;
+	line-height: 1.1;
+	color: var(--primary-color);
+}
+
+.account-dashboard-stat span {
+	font-size: 14px;
+	color: var(--text-color);
+}
+
+.account-dashboard-latest {
+	border: 1px solid var(--divider-color);
+	border-radius: 10px;
+	padding: 20px 22px;
+}
+
+.account-dashboard-latest h3 {
+	font-size: 16px;
+	margin-bottom: 10px;
+}
+
+.account-dashboard-latest-meta,
+.account-dashboard-latest-items {
+	margin: 0 0 6px;
+	font-size: 14px;
+	color: var(--text-color);
+}
+
+/* The status line is the single thing someone opens this page to read, so it gets the
+   brand accent and sits above the item list. */
+.account-dashboard-latest-status {
+	margin: 0 0 12px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--gold-color-dark);
+}
+
+.account-dashboard-latest-status[data-status="delivered"] {
+	color: #1B7F4C;
+}
+
+.account-dashboard-latest-status[data-status="cancelled"],
+.account-dashboard-latest-status[data-status="refunded"],
+.account-dashboard-latest-status[data-status="refund_completed"] {
+	color: var(--error-color);
+}
+
+.account-dashboard-latest-link {
+	display: inline-block;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.account-dashboard-empty,
+.account-address-loading {
+	margin: 0;
+	color: var(--text-color);
+}
+
+
+/* Shown on account pages when the sign-in SDK can't be fetched (blocked CDN, outage).
+   Without it those pages just sat on "Loading…" with nothing to explain why. */
+.auth-unavailable {
+	margin: 0 0 20px;
+	padding: 14px 16px;
+	border: 1px solid var(--error-color);
+	border-radius: 8px;
+	color: var(--error-color);
+	font-size: 15px;
+}

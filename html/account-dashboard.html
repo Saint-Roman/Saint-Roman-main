@@ -420,11 +420,14 @@
                 <div class="col-lg-8">
                     <!-- Account Dashboard Detail Box Start -->
                     <div class="account-dashboard-detail-box wow fadeInUp" data-wow-delay="0.2s">
-                        <p class="account-dashboard-detail-title">Hello <b>Sophia Brown</b> ( not Sophia Brown? <a
-                                href="/">Log out</a> )</p>
-                        <p>From your account dashboard you can view your <a href="/account-order">recent orders</a>,
-                            manage your <a href="/account-address">shipping and billing addresses</a>, and <a
-                                href="/account-details">edit your password and account details.</a></p>
+                        <!-- No name in the markup. This page used to ship "Hello Sophia Brown
+                             ( not Sophia Brown? Log out )" hardcoded, which every logged-out
+                             visitor saw for as long as the session check took — and indefinitely
+                             if it failed. js/account-dashboard.js fills these in after
+                             requireLogin() resolves. -->
+                        <p class="account-dashboard-detail-title">Loading your account&hellip;</p>
+                        <p class="account-dashboard-detail-desc">One moment while we fetch your details.</p>
+                        <div class="account-dashboard-summary" hidden></div>
                     </div>
                     <!-- Account Dashboard Detail Box End -->
                 </div>

@@ -429,37 +429,12 @@
 
                         <!-- Account Addresses Item List Start -->
                         <div class="account-address-item-list">
-                            <!-- Account Addresses Item Start -->
-                            <div class="account-address-item wow fadeInUp" data-wow-delay="0.2s">
-                                <div class="account-address-item-title">
-                                    <h2>Billing address</h2>
-                                    <p><a href="/account-addresses">Edit Address <img src="images/icon-pen.svg"
-                                                alt=""></a></p>
-                                </div>
-                                <div class="account-address-item-info-list">
-                                    <ul>
-                                        <li>Sophia Brown</li>
-                                        <li>221B Baker Street, Marylebone, London NW1 6XE, Green Park</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <!-- Account Addresses Item End -->
-
-                            <!-- Account Addresses Item Start -->
-                            <div class="account-address-item wow fadeInUp" data-wow-delay="0.4s">
-                                <div class="account-address-item-title">
-                                    <h2>Shipping address</h2>
-                                    <p><a href="/account-addresses">Edit Address <img src="images/icon-pen.svg"
-                                                alt=""></a></p>
-                                </div>
-                                <div class="account-address-item-info-list">
-                                    <ul>
-                                        <li>Sophia Brown</li>
-                                        <li>221B Baker Street, Marylebone, London NW1 6XE, Green Park</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <!-- Account Addresses Item End -->
+                            <!-- Billing and shipping cards used to be hardcoded here as
+                                 "Sophia Brown / 221B Baker Street, Marylebone, London NW1 6XE" —
+                                 template filler that a logged-out visitor saw as their own saved
+                                 address. js/account-addresses.js replaces this container's
+                                 contents once the session is confirmed. -->
+                            <p class="account-address-loading">Loading your addresses&hellip;</p>
                         </div>
                         <!-- Account Addresses Item List End -->
                     </div>
