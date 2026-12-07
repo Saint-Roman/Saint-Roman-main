@@ -567,6 +567,42 @@ router.post('/coupons/validate', async (req, res) => {
   res.json(result);
 });
 
+// POST /api/public/newsletter — the footer "Join the Saint Roman Club" form.
+//
+// Always answers 200 with the same body for any syntactically valid address, whether it was
+// new, already on the list, or previously unsubscribed. Returning "you're already subscribed"
+// would turn this open endpoint into an address checker: anyone could enumerate who has
+// signed up. The admin list shows the real state; the visitor just gets confirmation.
+router.post('/newsletter', async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const source = String(req.body?.source ?? '').trim().slice(0, 120) || null;
+
+  // Deliberately permissive: something@something.tld with no spaces. Tight regexes reject
+  // real addresses (plus-tags, long TLDs, unicode domains) more often than they catch typos,
+  // and the only real proof an address works is a delivered email.
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  const now = new Date().toISOString();
+
+  // Upsert on the case-insensitive unique index: a resubscribe flips is_subscribed back on
+  // and clears unsubscribed_at rather than inserting a second row for the same person.
+  const { error } = await supabaseAdmin
+    .from('newsletter_subscribers')
+    .upsert(
+      { email, source, is_subscribed: true, unsubscribed_at: null, updated_at: now },
+      { onConflict: 'email' }
+    );
+
+  if (error) {
+    console.error('newsletter signup failed:', error.message);
+    return res.status(500).json({ error: 'We could not save your email just now. Please try again.' });
+  }
+
+  res.status(201).json({ message: 'Subscribed' });
+});
+
 function generateOrderNumber() {
   const stamp = Date.now().toString(36).toUpperCase();
   const rand = Math.floor(Math.random() * 1000).toString().padStart(3, '0');

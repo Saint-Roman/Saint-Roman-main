@@ -13,6 +13,7 @@ import { InventoryPage } from '@/pages/InventoryPage'
 import { OrdersPage } from '@/pages/OrdersPage'
 import { BlogPostsPage } from '@/pages/BlogPostsPage'
 import { FaqsPage } from '@/pages/FaqsPage'
+import { NewsletterPage } from '@/pages/NewsletterPage'
 import { CustomersPage } from '@/pages/CustomersPage'
 import { CouponsPage } from '@/pages/CouponsPage'
 import { ReportsPage } from '@/pages/ReportsPage'
@@ -48,6 +49,7 @@ function App() {
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/blog-posts" element={<BlogPostsPage />} />
               <Route path="/faqs" element={<FaqsPage />} />
+              <Route path="/newsletter" element={<NewsletterPage />} />
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/coupons" element={<CouponsPage />} />
               <Route path="/reports" element={<ReportsPage />} />

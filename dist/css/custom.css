@@ -2859,6 +2859,35 @@ header.main-header .container {
 	color: var(--primary-color);
 }
 
+/* Inline result of the footer newsletter signup (js/newsletter.js). The form shipped with
+   nowhere to report success or failure, so the element is created at runtime and styled here.
+   Sits on the dark footer, so colors are chosen against that background: success uses the
+   brand gold rather than a generic green, errors use a light red that still clears 4.5:1 on
+   #16181D. */
+.footer-newsletter-status {
+	margin: 12px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.footer-newsletter-status[data-state="success"] {
+	color: var(--gold-color);
+}
+
+.footer-newsletter-status[data-state="error"] {
+	color: #FF9B9B;
+}
+
+.footer-newsletter-status[data-state="pending"] {
+	color: rgba(255, 255, 255, 0.65);
+}
+
+.footer-newsletter-form .newsletter-btn[disabled] {
+	opacity: 0.55;
+	cursor: progress;
+}
+
+
 .footer-cta-box {
 	display: flex;
 	flex-wrap: wrap;

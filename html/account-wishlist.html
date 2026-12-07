@@ -588,7 +588,7 @@
                             <h2>Join the Saint Roman Club</h2>
                             <p>Subscribe for exclusive access to pre-order drops, multi-pack savings, and launch
                                 events.</p>
-                            <form id="newslettersForm" class="footer-newsletter-form" action="#" method="POST">
+                            <form id="newslettersForm" class="footer-newsletter-form" action="/api/public/newsletter" method="POST" novalidate>
                                 <div class="form-group">
                                     <input type="email" name="mail" class="form-control" id="mail"
                                         placeholder="Enter Your E-mail *" required="">
@@ -691,6 +691,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/account-wishlist.js"></script> <!-- swap per page -->
+    <script src="js/newsletter.js"></script>
 </body>
 
 </html>

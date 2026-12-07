@@ -43,6 +43,7 @@ const allFiles = [
   '../supabase/phase16_abandoned_carts.sql',
   '../supabase/phase17_customer_account_linking.sql',
   '../supabase/phase18_product_media_reviews.sql',
+  '../supabase/phase19_newsletter.sql',
 ];
 
 // Every statement in server/supabase/*.sql is idempotent (create type/policy/trigger are all
