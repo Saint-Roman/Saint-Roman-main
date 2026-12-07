@@ -336,11 +336,8 @@
                             </ul>
                        </div>
                         <!-- Header Contact Info Start -->
-                        <div class="header-contact-info">
-                            <ul>
-                                <li><img src="images/icon-phone-white.svg" alt=""> <a href="tel:123458985">+(0) 123 458 985</a></li>
-                                <li><img src="images/icon-mail-white.svg" alt=""> <a href="mailto:support@fashion.com">support@fashion.com</a></li>
-                            </ul>
+                        <div class="header-contact-info" data-store-contact hidden>
+                            <ul></ul>
                         </div>
                         <!-- Header Contact Info End -->
                     </div>                
@@ -393,10 +390,10 @@
                         <!-- Sidebar CTA Box Start -->
                         <div class="sidebar-cta-box wow fadeInUp" data-wow-delay="0.2s">
                             <h2 class="sidebar-cta-title">Need some help or want to chat</h2>
-                            <ul>
-                                <li><a href="tel:000123456"><img src="images/icon-phone-primary.svg" alt="">+000 (123) 4567</a></li>
-                                <li><a href="mailto:info@example.com"><img src="images/icon-mail-primary.svg" alt="">info@example.com</a></li>
-                            </ul>
+                            <!-- Filled from /api/public/settings by js/store-contact.js; the
+                                 template's +000 (123) 4567 / info@example.com placeholders were
+                                 here. Hidden until a real detail exists. -->
+                            <ul data-store-contact-inline hidden></ul>
                         </div>
                         <!-- Sidebar CTA Box End -->
                     </div>
@@ -562,13 +559,8 @@
                         <!-- Footer Copyright Text End -->
                         
                         <!-- Footer Social Links Start -->
-                        <div class="footer-social-links">
-                           <ul>
-                               <li><a href="#"><i class="fa-brands fa-pinterest-p"></i></a></li>
-                               <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                               <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
-                            </ul>
+                        <div class="footer-social-links" data-store-social hidden>
+                            <ul></ul>
                         </div>
                         <!-- Footer Social Links End -->
                     </div>
@@ -613,5 +605,6 @@
     <!-- Main Custom js file -->
     <script src="js/function.js"></script>
     <script src="js/newsletter.js"></script>
+    <script src="js/store-contact.js"></script>
 </body>
 </html>

@@ -10347,3 +10347,28 @@ ul.view-order-product-info-list li span {
 		padding: 14px 16px;
 	}
 }
+
+/* Store contact details rendered by js/store-contact.js. Address and opening hours are free
+   text in the admin and are commonly entered over several lines, so those keep their line
+   breaks instead of collapsing into one run-on line. */
+.contact-info-item-content h3 .is-multiline {
+	display: block;
+	white-space: pre-line;
+	/* A postal address is a detail, not a heading: inheriting the full h3 size made a
+	   three-line address dominate the block and wrap awkwardly. Step it down and tighten
+	   the leading so it reads as one coherent address. */
+	font-size: 0.72em;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+/* The hours row has no matching SVG in images/, so it uses a Font Awesome glyph; size it to
+   sit on the same optical baseline as the icon-box's <img> siblings. */
+.contact-info-item .icon-box i {
+	font-size: 20px;
+	line-height: 1;
+}
+
+.sidebar-cta-box ul i {
+	margin-right: 8px;
+}

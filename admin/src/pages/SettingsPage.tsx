@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useApiResource } from '@/hooks/useSupabase'
@@ -17,14 +18,32 @@ interface Settings {
   maintenance_mode?: boolean
   testimonial_bg_image_url?: string
   low_stock_alert_phone?: string
+  support_email?: string
+  support_phone?: string
+  business_address?: string
+  business_hours?: string
+  instagram_url?: string
+  facebook_url?: string
+  pinterest_url?: string
+  twitter_url?: string
 }
 
 export function SettingsPage() {
   const { data, loading, error } = useApiResource<{ settings: Settings }>('/settings')
   const [form, setForm] = useState<Settings>({})
+  const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  const settings = form.site_title !== undefined ? form : data?.settings ?? {}
+  // An explicit dirty flag, not `form.site_title !== undefined`. That test meant edits were
+  // only kept once site_title specifically held a value, so on a store that had never set a
+  // site title, typing into any other field was silently discarded on the next render — the
+  // field would appear to reject input.
+  const settings = dirty ? form : data?.settings ?? {}
+
+  function update(patch: Partial<Settings>) {
+    setForm({ ...settings, ...patch })
+    setDirty(true)
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -59,7 +78,7 @@ export function SettingsPage() {
               <Input
                 id="site_title"
                 value={settings.site_title ?? ''}
-                onChange={(e) => setForm({ ...settings, site_title: e.target.value })}
+                onChange={(e) => update({ site_title: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -67,7 +86,7 @@ export function SettingsPage() {
               <Input
                 id="currency"
                 value={settings.currency ?? ''}
-                onChange={(e) => setForm({ ...settings, currency: e.target.value })}
+                onChange={(e) => update({ currency: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -76,7 +95,7 @@ export function SettingsPage() {
                 id="tax_percent"
                 type="number"
                 value={settings.tax_percent ?? ''}
-                onChange={(e) => setForm({ ...settings, tax_percent: Number(e.target.value) })}
+                onChange={(e) => update({ tax_percent: Number(e.target.value) })}
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -84,7 +103,7 @@ export function SettingsPage() {
               <Input
                 id="announcement_text"
                 value={settings.announcement_text ?? ''}
-                onChange={(e) => setForm({ ...settings, announcement_text: e.target.value })}
+                onChange={(e) => update({ announcement_text: e.target.value })}
                 placeholder="Get a Flat 10% Off — Limited Time Only"
               />
             </div>
@@ -93,7 +112,7 @@ export function SettingsPage() {
               <Input
                 id="footer_copyright_text"
                 value={settings.footer_copyright_text ?? ''}
-                onChange={(e) => setForm({ ...settings, footer_copyright_text: e.target.value })}
+                onChange={(e) => update({ footer_copyright_text: e.target.value })}
                 placeholder="Copyright © 2026 All Rights Reserved."
               />
             </div>
@@ -101,7 +120,7 @@ export function SettingsPage() {
               <Label>Testimonials section background</Label>
               <ImageUpload
                 value={settings.testimonial_bg_image_url ?? ''}
-                onChange={(url) => setForm({ ...settings, testimonial_bg_image_url: url })}
+                onChange={(url) => update({ testimonial_bg_image_url: url })}
                 folder="saint-roman/settings"
               />
               <p className="text-xs text-muted-foreground">
@@ -113,7 +132,7 @@ export function SettingsPage() {
               <Input
                 id="low_stock_alert_phone"
                 value={settings.low_stock_alert_phone ?? ''}
-                onChange={(e) => setForm({ ...settings, low_stock_alert_phone: e.target.value })}
+                onChange={(e) => update({ low_stock_alert_phone: e.target.value })}
                 placeholder="e.g. 919876543210"
               />
               <p className="text-xs text-muted-foreground">
@@ -126,11 +145,115 @@ export function SettingsPage() {
                 id="maintenance_mode"
                 type="checkbox"
                 checked={settings.maintenance_mode ?? false}
-                onChange={(e) => setForm({ ...settings, maintenance_mode: e.target.checked })}
+                onChange={(e) => update({ maintenance_mode: e.target.checked })}
               />
               <Label htmlFor="maintenance_mode" className="text-destructive">
                 Maintenance mode — takes the storefront offline for shoppers
               </Label>
+            </div>
+            <Button type="submit" disabled={saving} className="w-fit">
+              {saving ? 'Saving…' : 'Save changes'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="max-w-xl">
+        <CardHeader>
+          <CardTitle>Contact &amp; Social</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Shown in the storefront header, footer, Contact page and FAQ sidebar. Anything left
+            blank is hidden on the site rather than shown empty — so it is safe to fill these in
+            one at a time.
+          </p>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="support_email">Support email</Label>
+              <Input
+                id="support_email"
+                type="email"
+                value={settings.support_email ?? ''}
+                onChange={(e) => update({ support_email: e.target.value })}
+                placeholder="care@saintroman.in"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="support_phone">Support phone</Label>
+              <Input
+                id="support_phone"
+                value={settings.support_phone ?? ''}
+                onChange={(e) => update({ support_phone: e.target.value })}
+                placeholder="+91 98765 43210"
+              />
+              <p className="text-xs text-muted-foreground">
+                Displayed as typed. The tap-to-call link strips everything but digits.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="business_address">Registered business address</Label>
+              <Textarea
+                id="business_address"
+                rows={3}
+                value={settings.business_address ?? ''}
+                onChange={(e) => update({ business_address: e.target.value })}
+                placeholder={'Saint Roman Private Limited\n12 Example Street\nBengaluru, Karnataka 560001'}
+              />
+              <p className="text-xs text-muted-foreground">
+                Line breaks are preserved. Indian e-commerce sellers are expected to publish
+                contact details under the Consumer Protection (E-Commerce) Rules, 2020.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="business_hours">Opening hours</Label>
+              <Input
+                id="business_hours"
+                value={settings.business_hours ?? ''}
+                onChange={(e) => update({ business_hours: e.target.value })}
+                placeholder="Mon–Sat, 10am – 7pm IST"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="instagram_url">Instagram URL</Label>
+              <Input
+                id="instagram_url"
+                value={settings.instagram_url ?? ''}
+                onChange={(e) => update({ instagram_url: e.target.value })}
+                placeholder="https://instagram.com/saintroman"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="facebook_url">Facebook URL</Label>
+              <Input
+                id="facebook_url"
+                value={settings.facebook_url ?? ''}
+                onChange={(e) => update({ facebook_url: e.target.value })}
+                placeholder="https://facebook.com/saintroman"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="pinterest_url">Pinterest URL</Label>
+              <Input
+                id="pinterest_url"
+                value={settings.pinterest_url ?? ''}
+                onChange={(e) => update({ pinterest_url: e.target.value })}
+                placeholder="https://pinterest.com/saintroman"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="twitter_url">X (Twitter) URL</Label>
+              <Input
+                id="twitter_url"
+                value={settings.twitter_url ?? ''}
+                onChange={(e) => update({ twitter_url: e.target.value })}
+                placeholder="https://x.com/saintroman"
+              />
+              <p className="text-xs text-muted-foreground">
+                Full URLs, not handles — the footer links straight to these. A blank network just
+                drops that one icon.
+              </p>
             </div>
             <Button type="submit" disabled={saving} className="w-fit">
               {saving ? 'Saving…' : 'Save changes'}

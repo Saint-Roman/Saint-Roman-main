@@ -350,13 +350,8 @@
                             </ul>
                         </div>
                         <!-- Header Contact Info Start -->
-                        <div class="header-contact-info">
-                            <ul>
-                                <li><img src="images/icon-phone-white.svg" alt=""> <a href="tel:123458985">+(0) 123 458
-                                        985</a></li>
-                                <li><img src="images/icon-mail-white.svg" alt=""> <a
-                                        href="mailto:support@fashion.com">support@fashion.com</a></li>
-                            </ul>
+                        <div class="header-contact-info" data-store-contact hidden>
+                            <ul></ul>
                         </div>
                         <!-- Header Contact Info End -->
                     </div>
@@ -411,42 +406,17 @@
                         <!-- Contact Info Body Box Start -->
                         <div class="contact-info-body-box">
                             <!-- Contact Info List Start -->
-                            <div class="contact-info-list wow fadeInUp" data-wow-delay="0.4s">
-                                <!-- Contact Info Item Start -->
-                                <div class="contact-info-item">
-                                    <div class="icon-box">
-                                        <img src="images/icon-mail-primary.svg" alt="">
-                                    </div>
-                                    <div class="contact-info-item-content">
-                                        <p>E-mail us</p>
-                                        <h3><a href="mailto:info@example.com">info@example.com</a></h3>
-                                    </div>
-                                </div>
-                                <!-- Contact Info Item End -->
-
-                                <!-- Contact Info Item Start -->
-                                <div class="contact-info-item">
-                                    <div class="icon-box">
-                                        <img src="images/icon-phone-primary.svg" alt="">
-                                    </div>
-                                    <div class="contact-info-item-content">
-                                        <p>Talk to us</p>
-                                        <h3><a href="tel:+000(123)456">+00 123 - 456 - 789</a></h3>
-                                    </div>
-                                </div>
-                                <!-- Contact Info Item End -->
-                            </div>
+                            <!-- Filled from /api/public/settings by js/store-contact.js. Starts
+                                 hidden: the template's info@example.com / +00 123 - 456 - 789
+                                 placeholders used to live here, and showing nothing is better
+                                 than showing an address nobody reads. -->
+                            <div class="contact-info-list wow fadeInUp" data-wow-delay="0.4s" data-store-contact-details hidden></div>
                             <!-- Contact Info List End -->
 
                             <!-- Contact Us Social Links Start -->
-                            <div class="contact-us-social-links wow fadeInUp" data-wow-delay="0.6s">
+                            <div class="contact-us-social-links wow fadeInUp" data-wow-delay="0.6s" data-store-social hidden>
                                 <h3>Follow Now :</h3>
-                                <ul>
-                                    <li><a href="#"><i class="fa-brands fa-pinterest-p"></i></a></li>
-                                    <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                                    <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                    <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
-                                </ul>
+                                <ul></ul>
                             </div>
                             <!-- Contact Us Social Links End -->
                         </div>
@@ -639,13 +609,8 @@
                         <!-- Footer Copyright Text End -->
 
                         <!-- Footer Social Links Start -->
-                        <div class="footer-social-links">
-                            <ul>
-                                <li><a href="#"><i class="fa-brands fa-pinterest-p"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
-                            </ul>
+                        <div class="footer-social-links" data-store-social hidden>
+                            <ul></ul>
                         </div>
                         <!-- Footer Social Links End -->
                     </div>
@@ -739,6 +704,7 @@
         })();
     </script>
     <script src="js/newsletter.js"></script>
+    <script src="js/store-contact.js"></script>
 </body>
 
 </html>
