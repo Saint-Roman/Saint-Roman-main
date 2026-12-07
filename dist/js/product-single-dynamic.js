@@ -70,6 +70,10 @@
             productSlug: currentProduct.slug,
             productName: currentProduct.name,
             variantLabel: [variant.size, variant.color].filter(Boolean).join(' / ') || null,
+            // The cart page used to render images/product-image-1.png for every line, so a
+            // three-item cart showed the same stock photo three times. Carry the real image
+            // through so the shopper can recognise what they picked.
+            imageUrl: currentProduct.image_url || null,
             price: variant.price,
             quantity: qty,
         });

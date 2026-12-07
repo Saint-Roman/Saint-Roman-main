@@ -415,7 +415,7 @@
 
                             <!-- Cart Item Buttons Start -->
                             <div class="cart-item-buttons wow fadeInUp" data-wow-delay="0.2s">
-                                <a href="#" id="clear-cart-btn" class="btn-default btn-clear">Clear Cart</a>
+                                <a href="#" id="clear-cart-btn" class="btn-default btn-clear" hidden>Clear Cart</a>
                             </div>
                             <!-- Cart Item Buttons End -->
                         </div>
@@ -617,7 +617,18 @@
                                     <h2>Order Summary</h2>
                                 </div>
                                 <div class="order-summary-shipment-info">
-                                    <p>Free shipping. Cash on delivery.</p>
+                                    <p>Cash on delivery across India.</p>
+                                </div>
+                                <!-- The announcement bar promises free shipping over a
+                                     threshold and the cart never mentioned it again. This
+                                     shows how close the basket is. -->
+                                <div class="order-summary-shipping-meter" id="cart-shipping-meter" hidden>
+                                    <p class="shipping-meter-text" id="cart-shipping-text"></p>
+                                    <div class="shipping-meter-track"><span class="shipping-meter-fill" id="cart-shipping-fill"></span></div>
+                                </div>
+                                <div class="order-summary-line">
+                                    <p>Subtotal</p>
+                                    <p id="cart-subtotal">₹0</p>
                                 </div>
                                 <div class="order-summary-total">
                                     <h3>Total</h3>
@@ -628,7 +639,7 @@
 
                             <!-- Order Checkout Button Start -->
                             <div class="order-checkout-button">
-                                <a href="/checkout" class="btn-default">Proceed to Checkout</a>
+                                <a href="/checkout" class="btn-default" id="cart-checkout-btn">Proceed to Checkout</a>
                             </div>
                             <!-- Order Checkout Button End -->
                         </div>
@@ -791,24 +802,61 @@
             var API_BASE = 'https://saint-roman-main.onrender.com/api/public';
             var container = document.getElementById('live-cart-items');
             var totalEl = document.getElementById('cart-total');
+            var subtotalEl = document.getElementById('cart-subtotal');
+            var clearBtn = document.getElementById('clear-cart-btn');
+            var checkoutBtn = document.getElementById('cart-checkout-btn');
+            var meterEl = document.getElementById('cart-shipping-meter');
+            var meterText = document.getElementById('cart-shipping-text');
+            var meterFill = document.getElementById('cart-shipping-fill');
+
+            // Matches the threshold promised in the announcement bar at the top of every page.
+            var FREE_SHIPPING_FROM = 1999;
+
+            // Escapes quotes as well as angle brackets, unlike EllroaText.escapeHtml — these
+            // values are interpolated into attributes (data-variant-id, src, href), where a
+            // bare quote would break out of the attribute.
+            function esc(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
 
             function render() {
                 var items = EllroaCart.get();
 
                 if (items.length === 0) {
-                    container.innerHTML = '<p>Your cart is empty. <a href="/products">Browse products</a>.</p>';
+                    // Was a single line of body text with a default-blue link — the only blue
+                    // on an otherwise black-and-gold site — next to a "Clear Cart" button for a
+                    // cart with nothing in it, and a live "Proceed to Checkout" for a total of
+                    // zero. All three are handled here.
+                    container.innerHTML =
+                        '<div class="cart-empty">' +
+                        '<h3>Your cart is empty</h3>' +
+                        '<p>Nothing here yet \u2014 browse the collection and add something you like.</p>' +
+                        '<a href="/products" class="btn-default">Shop the collection</a>' +
+                        '</div>';
                     totalEl.textContent = EllroaCurrency.format(0);
+                    if (subtotalEl) subtotalEl.textContent = EllroaCurrency.format(0);
+                    setEmptyState(true);
                     return;
                 }
+
+                setEmptyState(false);
 
                 container.innerHTML = items.map(function (item) {
                     var subtotal = item.price * item.quantity;
                     return (
-                        '<div class="cart-item" data-variant-id="' + item.variantId + '">' +
+                        '<div class="cart-item" data-variant-id="' + esc(item.variantId) + '">' +
                         '  <div class="cart-item-image-content">' +
-                        '    <div class="cart-item-image"><figure><img src="images/product-image-1.png" alt=""></figure></div>' +
+                        // Older carts (saved before imageUrl was stored) fall back to the
+                        // generic placeholder rather than rendering a broken image.
+                        '    <div class="cart-item-image"><figure><img src="' + esc(item.imageUrl || 'images/product-image-1.png') + '" alt="" loading="lazy"></figure></div>' +
                         '    <div class="cart-item-info-content">' +
-                        '      <div class="cart-item-title"><p>' + item.productName + (item.variantLabel ? ' (' + item.variantLabel + ')' : '') + '</p></div>' +
+                        '      <div class="cart-item-title"><p>' +
+                        (item.productSlug
+                            ? '<a href="/product/' + esc(item.productSlug) + '">' + esc(item.productName) + '</a>'
+                            : esc(item.productName)) +
+                        (item.variantLabel ? ' (' + esc(item.variantLabel) + ')' : '') + '</p></div>' +
                         '      <div class="cart-item-price"><p>' + EllroaCurrency.format(item.price) + '</p></div>' +
                         '    </div>' +
                         '  </div>' +
@@ -827,7 +875,37 @@
                     );
                 }).join('');
 
-                totalEl.textContent = EllroaCurrency.format(EllroaCart.subtotal());
+                var subtotal = EllroaCart.subtotal();
+                if (subtotalEl) subtotalEl.textContent = EllroaCurrency.format(subtotal);
+                totalEl.textContent = EllroaCurrency.format(subtotal);
+                renderShippingMeter(subtotal);
+            }
+
+            // Hides the controls that make no sense on an empty cart and stops the checkout
+            // button navigating to a checkout for nothing.
+            function setEmptyState(isEmpty) {
+                if (clearBtn) clearBtn.hidden = isEmpty;
+                if (meterEl) meterEl.hidden = isEmpty;
+                if (!checkoutBtn) return;
+                checkoutBtn.classList.toggle('is-disabled', isEmpty);
+                checkoutBtn.setAttribute('aria-disabled', isEmpty ? 'true' : 'false');
+                if (isEmpty) {
+                    checkoutBtn.removeAttribute('href');
+                } else {
+                    checkoutBtn.setAttribute('href', '/checkout');
+                }
+            }
+
+            function renderShippingMeter(subtotal) {
+                if (!meterEl || !meterText || !meterFill) return;
+                var remaining = FREE_SHIPPING_FROM - subtotal;
+                var pct = Math.max(0, Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100));
+                meterFill.style.width = pct + '%';
+                meterEl.setAttribute('data-complete', remaining <= 0 ? 'true' : 'false');
+                meterText.textContent = remaining > 0
+                    ? 'Add ' + EllroaCurrency.format(remaining) + ' more for free shipping'
+                    : 'Free shipping unlocked';
+                meterEl.hidden = false;
             }
 
             container.addEventListener('click', function (e) {

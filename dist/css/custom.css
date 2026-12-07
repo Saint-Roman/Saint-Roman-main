@@ -10480,3 +10480,76 @@ ul.view-order-product-info-list li span {
 	color: var(--error-color);
 	font-size: 15px;
 }
+
+
+/* ---- Cart: empty state, free-shipping meter, disabled checkout ---------------------- */
+
+/* Replaces a single line of body text whose link rendered in Bootstrap's default blue —
+   the only blue anywhere on an otherwise black-and-gold site. */
+.cart-empty {
+	padding: 48px 0 56px;
+	text-align: center;
+}
+
+.cart-empty h3 {
+	font-size: 22px;
+	margin-bottom: 10px;
+}
+
+.cart-empty p {
+	margin-bottom: 22px;
+	color: var(--text-color);
+}
+
+/* The announcement bar promises free shipping above a threshold; this is the only place the
+   cart tells the shopper how close they are to it. */
+.order-summary-shipping-meter {
+	margin: 18px 0;
+}
+
+.shipping-meter-text {
+	margin: 0 0 8px;
+	font-size: 14px;
+	color: var(--text-color);
+}
+
+.shipping-meter-track {
+	height: 6px;
+	border-radius: 999px;
+	background: var(--divider-color);
+	overflow: hidden;
+}
+
+.shipping-meter-fill {
+	display: block;
+	height: 100%;
+	width: 0;
+	border-radius: 999px;
+	background: var(--gold-color-dark);
+	transition: width 0.3s ease;
+}
+
+.order-summary-shipping-meter[data-complete="true"] .shipping-meter-text {
+	color: var(--gold-color-dark);
+	font-weight: 600;
+}
+
+.order-summary-line {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: 6px;
+}
+
+.order-summary-line p {
+	margin: 0;
+	color: var(--text-color);
+}
+
+/* "Proceed to Checkout" stayed live on a cart worth zero. With no href it is no longer a
+   link at all; this makes that visible rather than leaving it looking clickable. */
+.btn-default.is-disabled {
+	opacity: 0.45;
+	pointer-events: none;
+	cursor: not-allowed;
+}
