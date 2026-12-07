@@ -92,7 +92,7 @@ function applyFilters(query, params) {
   if (payment_status) query = query.eq('payment_status', payment_status);
   if (min_total) query = query.gte('total', Number(min_total));
   if (max_total) query = query.lte('total', Number(max_total));
-  // shipping_address is jsonb ({ address, city, district, pincode, country } — see
+  // shipping_address is jsonb ({ address, landmark, city, state, pincode, country } — see
   // html/checkout.html); PostgREST supports the ->> text-extraction operator directly in a
   // filter's column name.
   if (city) query = query.eq('shipping_address->>city', city);

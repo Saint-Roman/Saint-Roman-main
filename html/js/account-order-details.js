@@ -73,7 +73,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     // orders.shipping_address snapshot instead of fabricating a distinct billing address.
     var addr = order.shipping_address || {};
     var addressLines = [order.customer_name];
-    var addressParts = [addr.address, addr.city, addr.district, addr.pincode, addr.country].filter(Boolean);
+    // district is kept for orders placed before the checkout form moved to a State field.
+    var addressParts = [addr.address, addr.landmark, addr.city, addr.state || addr.district, addr.pincode, addr.country].filter(Boolean);
     if (addressParts.length) addressLines.push(addressParts.join(', '));
     var contactParts = [];
     if (order.customer_phone) contactParts.push('<a href="tel:' + order.customer_phone + '">' + order.customer_phone + '</a>');

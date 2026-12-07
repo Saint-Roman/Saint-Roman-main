@@ -126,6 +126,8 @@ interface OrderItem {
 interface ShippingAddress {
   address?: string
   city?: string
+  landmark?: string
+  state?: string
   district?: string
   pincode?: string
   country?: string
@@ -218,7 +220,8 @@ function formatRelativeTime(iso: string) {
 
 function formatAddress(addr: ShippingAddress | null) {
   if (!addr) return 'No address on file'
-  return [addr.address, addr.city, addr.district, addr.pincode, addr.country].filter(Boolean).join(', ')
+  // district is kept for orders placed before the checkout form moved to a State field.
+  return [addr.address, addr.landmark, addr.city, addr.state || addr.district, addr.pincode, addr.country].filter(Boolean).join(', ')
 }
 
 // Not real brand logos (no such assets in this project) — just visually distinct generic icons

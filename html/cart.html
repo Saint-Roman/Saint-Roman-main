@@ -616,15 +616,12 @@
                                 <div class="order-summary-box-title">
                                     <h2>Order Summary</h2>
                                 </div>
+                                <!-- server/routes/public.js POST /orders never sets
+                                     shipping_fee (total = subtotal - discount), so delivery
+                                     really is free at every order value. Don't advertise a
+                                     threshold the backend doesn't enforce. -->
                                 <div class="order-summary-shipment-info">
-                                    <p>Cash on delivery across India.</p>
-                                </div>
-                                <!-- The announcement bar promises free shipping over a
-                                     threshold and the cart never mentioned it again. This
-                                     shows how close the basket is. -->
-                                <div class="order-summary-shipping-meter" id="cart-shipping-meter" hidden>
-                                    <p class="shipping-meter-text" id="cart-shipping-text"></p>
-                                    <div class="shipping-meter-track"><span class="shipping-meter-fill" id="cart-shipping-fill"></span></div>
+                                    <p>Free delivery on every order. Cash on delivery across India.</p>
                                 </div>
                                 <div class="order-summary-line">
                                     <p>Subtotal</p>
@@ -805,12 +802,6 @@
             var subtotalEl = document.getElementById('cart-subtotal');
             var clearBtn = document.getElementById('clear-cart-btn');
             var checkoutBtn = document.getElementById('cart-checkout-btn');
-            var meterEl = document.getElementById('cart-shipping-meter');
-            var meterText = document.getElementById('cart-shipping-text');
-            var meterFill = document.getElementById('cart-shipping-fill');
-
-            // Matches the threshold promised in the announcement bar at the top of every page.
-            var FREE_SHIPPING_FROM = 1999;
 
             // Escapes quotes as well as angle brackets, unlike EllroaText.escapeHtml — these
             // values are interpolated into attributes (data-variant-id, src, href), where a
@@ -878,14 +869,12 @@
                 var subtotal = EllroaCart.subtotal();
                 if (subtotalEl) subtotalEl.textContent = EllroaCurrency.format(subtotal);
                 totalEl.textContent = EllroaCurrency.format(subtotal);
-                renderShippingMeter(subtotal);
             }
 
             // Hides the controls that make no sense on an empty cart and stops the checkout
             // button navigating to a checkout for nothing.
             function setEmptyState(isEmpty) {
                 if (clearBtn) clearBtn.hidden = isEmpty;
-                if (meterEl) meterEl.hidden = isEmpty;
                 if (!checkoutBtn) return;
                 checkoutBtn.classList.toggle('is-disabled', isEmpty);
                 checkoutBtn.setAttribute('aria-disabled', isEmpty ? 'true' : 'false');
@@ -894,18 +883,6 @@
                 } else {
                     checkoutBtn.setAttribute('href', '/checkout');
                 }
-            }
-
-            function renderShippingMeter(subtotal) {
-                if (!meterEl || !meterText || !meterFill) return;
-                var remaining = FREE_SHIPPING_FROM - subtotal;
-                var pct = Math.max(0, Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100));
-                meterFill.style.width = pct + '%';
-                meterEl.setAttribute('data-complete', remaining <= 0 ? 'true' : 'false');
-                meterText.textContent = remaining > 0
-                    ? 'Add ' + EllroaCurrency.format(remaining) + ' more for free shipping'
-                    : 'Free shipping unlocked';
-                meterEl.hidden = false;
             }
 
             container.addEventListener('click', function (e) {

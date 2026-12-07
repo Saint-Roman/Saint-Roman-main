@@ -13,7 +13,7 @@ export interface PrintableOrder {
     customer_name: string
     customer_email: string | null
     customer_phone: string | null
-    shipping_address: { address?: string; city?: string; district?: string; pincode?: string; country?: string } | null
+    shipping_address: { address?: string; landmark?: string; city?: string; state?: string; district?: string; pincode?: string; country?: string } | null
     subtotal: number
     shipping_fee: number
     discount_amount: number
@@ -31,7 +31,8 @@ function escapeHtml(value: string) {
 
 function formatAddress(addr: PrintableOrder['shipping_address']) {
     if (!addr) return 'No address on file'
-    return [addr.address, addr.city, addr.district, addr.pincode, addr.country].filter((v): v is string => Boolean(v)).map(escapeHtml).join(', ')
+    // district is kept for orders placed before the checkout form moved to a State field.
+    return [addr.address, addr.landmark, addr.city, addr.state || addr.district, addr.pincode, addr.country].filter((v): v is string => Boolean(v)).map(escapeHtml).join(', ')
 }
 
 // Same "open a dedicated print window, write a self-contained document, window.print()" pattern
