@@ -265,13 +265,23 @@ export function ProductsPage() {
     return colors.length > 0 ? colors : [null]
   }, [variants])
 
+  // Colours are free text typed into the Variants rows, so the same colour reaches the
+  // database as "Black" on one product and "black" on another — both spellings are live
+  // right now. Images used to be matched to colour groups by exact string, and anything
+  // that didn't match was dropped from the gallery on save, so a product whose photos were
+  // saved as "Black" lost every one of them the moment a variant was re-typed as "black".
+  // Every comparison between an image's colour and a variant's colour goes through this.
+  function colorKey(color: string | null | undefined) {
+    return (color ?? '').trim().toLowerCase()
+  }
+
   function getImageSlot(color: string | null, position: 'main' | 'side', sortOrder: number) {
-    return images.find((img) => (img.color ?? null) === color && img.position === position && img.sort_order === sortOrder)?.url || ''
+    return images.find((img) => colorKey(img.color) === colorKey(color) && img.position === position && img.sort_order === sortOrder)?.url || ''
   }
 
   function setImageSlot(color: string | null, position: 'main' | 'side', sortOrder: number, url: string) {
     setImages((prev) => {
-      const rest = prev.filter((img) => !((img.color ?? null) === color && img.position === position && img.sort_order === sortOrder))
+      const rest = prev.filter((img) => !(colorKey(img.color) === colorKey(color) && img.position === position && img.sort_order === sortOrder))
       return url ? [...rest, { color, position, sort_order: sortOrder, url }] : rest
     })
   }
@@ -496,16 +506,26 @@ export function ProductsPage() {
       // Drop any image left over from a colour that was since renamed/removed in Variants, and
       // strip local-only `id` fields — the backend fully replaces a product's images on every
       // save, so stale ids would just be dead weight, never a collision.
-      const validColors = new Set(colorGroups)
-      const submittedImages = images
-        .filter((img) => validColors.has(img.color ?? null))
+      //
+      // Two guards, both from a real data-loss incident: four of eight live products lost
+      // every gallery row and their thumbnail because someone changed a price.
+      //   1. Colours are compared case-insensitively (see colorKey) — "Black" vs "black"
+      //      used to drop the lot.
+      //   2. If the filter would empty a gallery that is not empty, it is not a filter doing
+      //      its job, it is a mismatch we failed to anticipate. Keep every image instead.
+      //      Deleting photos must be something the user did on purpose by clearing the slots,
+      //      never a side effect of saving an unrelated field.
+      const validColors = new Set(colorGroups.map(colorKey))
+      const matchedImages = images.filter((img) => validColors.has(colorKey(img.color)))
+      const keptImages = matchedImages.length === 0 && images.length > 0 ? images : matchedImages
+      const submittedImages = keptImages
         .map(({ color, url, position, sort_order, alt_text }) => ({ color, url, position, sort_order, alt_text: alt_text ?? null }))
 
       // products.image_url stays as a plain thumbnail column for places that don't need the full
       // gallery (admin table, homepage/related-product cards, cart) — always the first colour
       // group's main photo, falling back to any main photo, then any photo at all.
       const primaryImageUrl =
-        submittedImages.find((img) => (img.color ?? null) === colorGroups[0] && img.position === 'main')?.url ||
+        submittedImages.find((img) => colorKey(img.color) === colorKey(colorGroups[0]) && img.position === 'main')?.url ||
         submittedImages.find((img) => img.position === 'main')?.url ||
         submittedImages[0]?.url ||
         null
@@ -517,6 +537,10 @@ export function ProductsPage() {
         short_description: shortDescription || null,
         image_url: primaryImageUrl,
         images: submittedImages,
+        // The API ignores an empty images[] unless the caller states it is deliberate, so an
+        // accidental empty set can never wipe a gallery again. It is deliberate exactly when
+        // the user has cleared every image slot in this dialog.
+        clear_images: images.length === 0,
         sku: sku || null,
         brand: brand || null,
         hsn_code: hsnCode || null,

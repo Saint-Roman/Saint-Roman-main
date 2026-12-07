@@ -40,7 +40,8 @@ router.get('/:id', requireAuth, async (req, res) => {
 });
 
 router.post('/', requireAuth, async (req, res) => {
-  const { variants, images, barcode: _ignoredBarcode, ...product } = req.body;
+  // clear_images is a PUT-only instruction; drop it here so it never reaches the column list.
+  const { variants, images, barcode: _ignoredBarcode, clear_images: _ignoredClear, ...product } = req.body;
 
   // Barcode is always server-generated, never client-supplied
   product.barcode = await generateUniqueBarcode();
@@ -48,6 +49,15 @@ router.post('/', requireAuth, async (req, res) => {
   // Normalize tags to lowercase array
   if (product.tags && Array.isArray(product.tags)) {
     product.tags = product.tags.map(t => t.trim().toLowerCase()).filter(Boolean);
+  }
+
+  // products.image_url is a denormalised thumbnail of the gallery, used wherever the full set
+  // isn't needed (admin table, product cards, cart). Derive it here instead of trusting the
+  // client's copy: one live product ended up with a thumbnail and zero gallery rows because the
+  // two were sent independently and disagreed.
+  if (Array.isArray(images) && images.length > 0) {
+    const primary = images.find((img) => img.position === 'main') || images[0];
+    if (primary && primary.url) product.image_url = primary.url;
   }
 
   const { data: created, error } = await supabaseAdmin.from('products').insert(product).select().single();
@@ -69,7 +79,7 @@ router.post('/', requireAuth, async (req, res) => {
 });
 
 router.put('/:id', requireAuth, async (req, res) => {
-  const { variants, images, barcode: _ignoredBarcode, ...product } = req.body;
+  const { variants, images, barcode: _ignoredBarcode, clear_images: clearImages, ...product } = req.body;
 
   const { data: before } = await supabaseAdmin
     .from('products')
@@ -85,6 +95,43 @@ router.put('/:id', requireAuth, async (req, res) => {
   // Normalize tags to lowercase array
   if (product.tags && Array.isArray(product.tags)) {
     product.tags = product.tags.map(t => t.trim().toLowerCase()).filter(Boolean);
+  }
+
+  // ── What happens to this product's images ──────────────────────────────────────────────
+  // Decided here, before the products row is written, because the decision also governs
+  // image_url: a gallery we refuse to delete must keep its thumbnail too.
+  //
+  // A client bug once sent images: [] on an ordinary price edit — the admin filtered a
+  // product's photos against its variant colours with exact string matching, so "Black"
+  // images on a "black" variant matched nothing — and four of eight live products lost every
+  // row. Emptying a gallery that isn't empty is now something the caller has to mean, with
+  // clear_images: true. Anything else arriving empty reads as "this request carries no image
+  // data" and the gallery is left alone.
+  let replaceImages = Array.isArray(images);
+
+  if (replaceImages && images.length === 0 && clearImages !== true) {
+    const { count } = await supabaseAdmin
+      .from('product_images')
+      .select('id', { count: 'exact', head: true })
+      .eq('product_id', req.params.id);
+
+    if (count > 0) {
+      console.warn(
+        `products.PUT ${req.params.id}: ignored an empty images[] that would have deleted ` +
+        `${count} image(s). Send clear_images: true to remove them on purpose.`
+      );
+      replaceImages = false;
+      delete product.image_url;
+    }
+  }
+
+  // products.image_url is a denormalised thumbnail of the gallery, used wherever the full set
+  // isn't needed (admin table, product cards, cart). Derive it from the images actually being
+  // written rather than trusting the client's separate copy: one live product ended up with a
+  // thumbnail and zero gallery rows because the two were sent independently and disagreed.
+  if (replaceImages && images.length > 0) {
+    const primary = images.find((img) => img.position === 'main') || images[0];
+    if (primary && primary.url) product.image_url = primary.url;
   }
 
   const { data: updated, error } = await supabaseAdmin
@@ -148,10 +195,10 @@ router.put('/:id', requireAuth, async (req, res) => {
     }
   }
 
-  // Images are always submitted as the full set for the product (admin builds them per colour
-  // group client-side), so a full replace is simpler and safer than diffing by id — nothing else
-  // references product_images.id.
-  if (Array.isArray(images)) {
+  // Images are submitted as the full set for the product (admin builds them per colour group
+  // client-side), so a full replace is simpler and safer than diffing by id — nothing else
+  // references product_images.id. Whether we replace at all was decided above.
+  if (replaceImages) {
     const { error: deleteError } = await supabaseAdmin.from('product_images').delete().eq('product_id', req.params.id);
     if (deleteError) return res.status(400).json({ error: deleteError.message });
 
