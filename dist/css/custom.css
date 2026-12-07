@@ -10372,3 +10372,21 @@ ul.view-order-product-info-list li span {
 .sidebar-cta-box ul i {
 	margin-right: 8px;
 }
+
+
+/* The six payment-brand logos that used to sit here advertised cards and wallets the
+   checkout does not accept (it is cash on delivery only). Replaced with a plain statement,
+   styled to sit where the logo row did. */
+.footer-payment-note {
+	margin: 0;
+	font-size: 14px;
+	color: rgba(255, 255, 255, 0.7);
+	white-space: nowrap;
+}
+
+.product-single-payment-note {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--text-color);
+}
