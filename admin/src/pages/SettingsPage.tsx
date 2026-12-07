@@ -26,6 +26,8 @@ interface Settings {
   facebook_url?: string
   pinterest_url?: string
   twitter_url?: string
+  delivery_estimate_min_days?: number | null
+  delivery_estimate_max_days?: number | null
 }
 
 export function SettingsPage() {
@@ -255,6 +257,62 @@ export function SettingsPage() {
                 drops that one icon.
               </p>
             </div>
+            <Button type="submit" disabled={saving} className="w-fit">
+              {saving ? 'Saving…' : 'Save changes'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="max-w-xl">
+        <CardHeader>
+          <CardTitle>Delivery</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-4 text-sm text-muted-foreground">
+            The delivery window shown on the order confirmation page, counted in working days
+            from the day the order is placed. Leave both blank and the confirmation page shows
+            no delivery estimate at all — better than a number nobody has committed to.
+          </p>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex gap-4">
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor="delivery_estimate_min_days">Fastest (working days)</Label>
+                <Input
+                  id="delivery_estimate_min_days"
+                  type="number"
+                  min={0}
+                  max={90}
+                  value={settings.delivery_estimate_min_days ?? ''}
+                  onChange={(e) =>
+                    update({
+                      delivery_estimate_min_days: e.target.value === '' ? null : Number(e.target.value),
+                    })
+                  }
+                  placeholder="3"
+                />
+              </div>
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor="delivery_estimate_max_days">Slowest (working days)</Label>
+                <Input
+                  id="delivery_estimate_max_days"
+                  type="number"
+                  min={0}
+                  max={90}
+                  value={settings.delivery_estimate_max_days ?? ''}
+                  onChange={(e) =>
+                    update({
+                      delivery_estimate_max_days: e.target.value === '' ? null : Number(e.target.value),
+                    })
+                  }
+                  placeholder="7"
+                />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Set both, and a customer ordering today sees a dated range. Fastest must not be
+              larger than slowest — the database rejects the save otherwise.
+            </p>
             <Button type="submit" disabled={saving} className="w-fit">
               {saving ? 'Saving…' : 'Save changes'}
             </Button>

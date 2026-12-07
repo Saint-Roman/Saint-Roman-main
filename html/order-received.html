@@ -350,94 +350,101 @@
 	</header>
 	<!-- Header End -->
    
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
+    <!-- Order Confirmation Start -->
+    <!-- The parallax banner shouted "Order received" while the body underneath could say
+         "Order not found", and the not-found message printed twice. The whole page is one
+         state machine now: data-order-state on the wrapper is "loading", "found" or
+         "missing", and the CSS shows exactly one of the three. -->
+    <div class="order-confirmation" id="order-confirmation" data-order-state="loading">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Order received</h1>
-                        <nav class="wow fadeInUp" >
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="./">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Order received</li>
-                            </ol>
-                        </nav>
+
+            <!-- Loading -->
+            <div class="order-confirmation-loading">
+                <p>Loading your order&hellip;</p>
+            </div>
+
+            <!-- Not found -->
+            <div class="order-confirmation-missing">
+                <div class="order-confirmation-missing-inner">
+                    <h1>We couldn&rsquo;t find that order</h1>
+                    <p id="order-missing-reason">Check the link in your confirmation email, or open your order history.</p>
+                    <div class="order-confirmation-actions">
+                        <a href="/account-order" class="btn-default">My orders</a>
+                        <a href="/products" class="btn-default btn-solid">Continue shopping</a>
                     </div>
-                    <!-- Page Header Box End -->
                 </div>
             </div>
-        </div>
-    </div>
-    <!-- Page Header End -->
 
-    <!-- Page Order Receive Start -->
-    <div class="page-order-receive">
-        <div class="container">
-            <div class="row">
-                <div class="col-xl-4 col-lg-5">
-                    <!-- Page Single Sidebar Start -->
-                    <div class="page-single-sidebar">
-                        <!-- Order Receive Sidebar Start -->
-                        <div class="order-receive-sidebar">
-                            <!-- Order Receive Sidebar Item Start -->
-                            <div class="order-receive-sidebar-item order-receive-box wow fadeInUp">
-                                <h2 class="order-sidebar-item-title">Order Received</h2>
-                                <ul>
-                                    <li>Order number<span id="order-number-value">&hellip;</span></li>
-                                    <li>Order Date<span id="order-date-value">&hellip;</span></li>
-                                    <li>Payment method:<span id="order-payment-method-value">&hellip;</span></li>
-                                    <li>Total:<span><b id="order-total-value">&hellip;</b></span></li>
-                                </ul>
-                            </div>
-                            <!-- Order Receive Sidebar Item End -->
-
-                            <!-- Order Receive Sidebar Item Start -->
-                            <div class="order-receive-sidebar-item wow fadeInUp" data-wow-delay="0.2s">
-                                <h2 class="order-sidebar-item-title">Billing address</h2>
-                                <ul id="billing-address-list"></ul>
-                            </div>
-                            <!-- Order Receive Sidebar Item End -->
-
-                            <!-- Order Receive Sidebar Item Start -->
-                            <div class="order-receive-sidebar-item wow fadeInUp" data-wow-delay="0.4s">
-                                <h2 class="order-sidebar-item-title">Shipping address</h2>
-                                <ul id="shipping-address-list"></ul>
-                            </div>
-                            <!-- Order Receive Sidebar Item End -->
-                        </div>
-                        <!-- Order Receive Sidebar End -->
-                    </div>
-                    <!-- Page Single Sidebar End -->
+            <!-- Confirmed -->
+            <div class="order-confirmation-found">
+                <div class="order-confirmation-hero">
+                    <span class="order-confirmation-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    <h1 id="order-thanks">Thank you &mdash; your order is confirmed</h1>
+                    <p class="order-confirmation-lede">
+                        Order <b id="order-number-value">&hellip;</b><span id="order-email-note"></span>
+                    </p>
                 </div>
 
-                <div class="col-xl-8 col-lg-7">
-                    <!-- Order Receive Content Box Start -->
-                    <div class="order-receive-content-box">
-                        <!-- Order Receive Title Box Start -->
-                        <div class="order-receive-title-box wow fadeInUp">
-                            <h2 id="order-number">ORDER</h2>
-                            <p>Thank you. Your order has been received.</p>
-                        </div>
-                        <!-- Order Receive Title Box End -->
-                        
-                        <!-- Order Receive Content List Start -->
-                        <!-- Filled in live by js/order-received-dynamic.js from server/routes/public.js GET /orders/:orderNumber -->
-                        <div class="order-receive-content-list wow fadeInUp" data-wow-delay="0.2s">
-                            <ul id="order-receive-list">
-                                <li class="order-receive-content-list-title">Product <span>Total</span></li>
-                                <li>Loading order&hellip;</li>
-                            </ul>
-                        </div>
-                        <!-- Order Receive Content List End -->
+                <!-- Cash on delivery means the one thing the customer has to act on is having
+                     the right amount ready, so it gets its own line rather than a table row. -->
+                <div class="order-confirmation-payline" id="order-payline" hidden>
+                    <p class="order-payline-label" id="order-payline-label">Keep ready for the courier</p>
+                    <p class="order-payline-amount" id="order-payline-amount"></p>
+                </div>
+
+                <!-- What happens next -->
+                <div class="order-steps" id="order-steps">
+                    <div class="order-step" data-step="placed">
+                        <span class="order-step-dot"></span>
+                        <h3>Order placed</h3>
+                        <p id="order-step-placed-date"></p>
                     </div>
-                    <!-- Order Receive Content Box End -->
+                    <div class="order-step" data-step="packed">
+                        <span class="order-step-dot"></span>
+                        <h3>Packed &amp; dispatched</h3>
+                        <p>We&rsquo;ll message you on the number you gave when it leaves our warehouse.</p>
+                    </div>
+                    <div class="order-step" data-step="delivered">
+                        <span class="order-step-dot"></span>
+                        <h3>Delivered</h3>
+                        <p id="order-step-delivery-estimate">Pay the courier when it arrives.</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="order-confirmation-panel">
+                            <h2>Order summary</h2>
+                            <ul class="order-receive-content-list" id="order-receive-list"></ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="order-confirmation-panel">
+                            <h2>Delivery address</h2>
+                            <!-- Was two identical panels, "Billing address" and "Shipping
+                                 address", rendered from the same single shipping_address
+                                 snapshot. Checkout only ever collected one address. -->
+                            <ul class="order-confirmation-address" id="shipping-address-list"></ul>
+                        </div>
+
+                        <div class="order-confirmation-panel order-confirmation-help">
+                            <h2>Need help with this order?</h2>
+                            <ul data-store-contact-inline hidden></ul>
+                            <p class="order-confirmation-help-note">Quote your order number when you get in touch.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-confirmation-actions">
+                    <a href="/account-order" class="btn-default" id="order-track-link">Track this order</a>
+                    <a href="/products" class="btn-default btn-solid">Continue shopping</a>
                 </div>
             </div>
+
         </div>
     </div>
-    <!-- Page Order Receive End -->
+    <!-- Order Confirmation End -->
     
     <!-- Main Footer Start -->
     <footer class="main-footer dark-section">

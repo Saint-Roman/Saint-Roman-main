@@ -437,7 +437,7 @@ router.get('/tags', async (req, res) => {
 
 router.get('/site-content', async (req, res) => {
   const [{ data: settings }, { data: banners }] = await Promise.all([
-    supabaseAdmin.from('settings').select('site_title, announcement_text, footer_copyright_text, maintenance_mode, testimonial_bg_image_url, support_email, support_phone, business_address, business_hours, instagram_url, facebook_url, pinterest_url, twitter_url').single(),
+    supabaseAdmin.from('settings').select('site_title, announcement_text, footer_copyright_text, maintenance_mode, testimonial_bg_image_url, support_email, support_phone, business_address, business_hours, instagram_url, facebook_url, pinterest_url, twitter_url, delivery_estimate_min_days, delivery_estimate_max_days').single(),
     supabaseAdmin.from('banners').select('id, title, subtitle, link_url, image_url, badge_text, placement').eq('is_active', true).order('sort_order', { ascending: true }),
   ]);
 
@@ -450,7 +450,7 @@ router.get('/site-content', async (req, res) => {
 router.get('/settings', async (req, res) => {
   const { data, error } = await supabaseAdmin
     .from('settings')
-    .select('site_title, announcement_text, footer_copyright_text, maintenance_mode, testimonial_bg_image_url, support_email, support_phone, business_address, business_hours, instagram_url, facebook_url, pinterest_url, twitter_url')
+    .select('site_title, announcement_text, footer_copyright_text, maintenance_mode, testimonial_bg_image_url, support_email, support_phone, business_address, business_hours, instagram_url, facebook_url, pinterest_url, twitter_url, delivery_estimate_min_days, delivery_estimate_max_days')
     .single();
 
   if (error) return res.status(500).json({ error: error.message });

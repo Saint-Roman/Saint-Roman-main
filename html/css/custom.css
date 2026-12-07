@@ -10690,3 +10690,332 @@ ul.view-order-product-info-list li span {
 		padding-top: 24px;
 	}
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Order confirmation
+   The page used to render a parallax banner reading "Order received" above a
+   body that could say "Order not found", and printed the not-found message
+   twice. It is one state machine now: data-order-state is loading, found or
+   missing, and exactly one block is shown.
+   ───────────────────────────────────────────────────────────────────────── */
+.order-confirmation {
+	padding: 60px 0 90px;
+}
+
+.order-confirmation-loading,
+.order-confirmation-missing,
+.order-confirmation-found {
+	display: none;
+}
+
+.order-confirmation[data-order-state="loading"] .order-confirmation-loading,
+.order-confirmation[data-order-state="missing"] .order-confirmation-missing,
+.order-confirmation[data-order-state="found"] .order-confirmation-found {
+	display: block;
+}
+
+.order-confirmation-loading p {
+	margin: 0;
+	padding: 80px 0;
+	text-align: center;
+	color: var(--text-color);
+}
+
+.order-confirmation-missing-inner {
+	max-width: 560px;
+	margin: 0 auto;
+	padding: 70px 0;
+	text-align: center;
+}
+
+.order-confirmation-missing-inner h1 {
+	font-size: 32px;
+	margin-bottom: 12px;
+}
+
+.order-confirmation-missing-inner p {
+	margin-bottom: 26px;
+	color: var(--text-color);
+}
+
+.order-confirmation-hero {
+	text-align: center;
+	max-width: 720px;
+	margin: 0 auto 36px;
+}
+
+.order-confirmation-check {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	margin-bottom: 18px;
+	border-radius: 50%;
+	background: var(--gold-color-dark);
+	color: #fff;
+	font-size: 22px;
+}
+
+.order-confirmation-hero h1 {
+	font-size: 34px;
+	line-height: 1.2;
+	margin-bottom: 10px;
+}
+
+.order-confirmation-lede {
+	margin: 0;
+	color: var(--text-color);
+}
+
+.order-confirmation-lede b {
+	color: var(--primary-color);
+	letter-spacing: 0.04em;
+}
+
+/* Cash on delivery: the amount to have ready is the one thing the customer has to act
+   on, so it is not a row in a table of nine other rows. */
+.order-confirmation-payline {
+	max-width: 720px;
+	margin: 0 auto 40px;
+	padding: 22px 26px;
+	border: 1px solid var(--gold-color);
+	border-radius: 10px;
+	background: rgba(198, 166, 100, 0.08);
+	text-align: center;
+}
+
+.order-payline-label {
+	margin: 0 0 4px;
+	font-size: 14px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-color);
+}
+
+.order-payline-amount {
+	margin: 0;
+	font-size: 30px;
+	font-weight: 700;
+	color: var(--primary-color);
+}
+
+.order-steps {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 24px;
+	margin-bottom: 46px;
+	padding-bottom: 42px;
+	border-bottom: 1px solid var(--divider-color);
+}
+
+.order-step {
+	position: relative;
+	padding-top: 26px;
+}
+
+.order-step::before {
+	content: "";
+	position: absolute;
+	top: 7px;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: var(--divider-color);
+}
+
+.order-step:last-child::before {
+	right: calc(100% - 16px);
+}
+
+.order-step[data-done="true"]::before {
+	background: var(--gold-color-dark);
+}
+
+.order-step-dot {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	border: 2px solid var(--divider-color);
+}
+
+.order-step[data-done="true"] .order-step-dot {
+	border-color: var(--gold-color-dark);
+	background: var(--gold-color-dark);
+}
+
+.order-step h3 {
+	font-size: 17px;
+	margin-bottom: 6px;
+}
+
+.order-step p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.6;
+	color: var(--text-color);
+}
+
+.order-confirmation-panel {
+	margin-bottom: 30px;
+	padding: 26px 28px;
+	border: 1px solid var(--divider-color);
+	border-radius: 10px;
+}
+
+.order-confirmation-panel h2 {
+	font-size: 19px;
+	margin-bottom: 18px;
+}
+
+.order-confirmation-panel .order-receive-content-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.order-confirmation-panel .order-receive-content-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 20px;
+	padding: 11px 0;
+	border-bottom: 1px solid var(--divider-color);
+	color: var(--text-color);
+}
+
+.order-confirmation-panel .order-receive-content-list li:last-child {
+	border-bottom: none;
+}
+
+.order-confirmation-panel .order-receive-content-list li span {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.order-receive-content-list-title {
+	font-weight: 600;
+	color: var(--primary-color) !important;
+	text-transform: uppercase;
+	font-size: 13px;
+	letter-spacing: 0.06em;
+}
+
+.order-receive-total {
+	font-weight: 700;
+	color: var(--primary-color) !important;
+	font-size: 17px;
+}
+
+.order-confirmation-address {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.order-confirmation-address li {
+	margin-bottom: 7px;
+	line-height: 1.6;
+	color: var(--text-color);
+}
+
+.order-confirmation-help ul {
+	margin: 0 0 14px;
+	padding: 0;
+	list-style: none;
+}
+
+.order-confirmation-help ul li {
+	margin-bottom: 9px;
+}
+
+.order-confirmation-help ul li a {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	color: var(--primary-color);
+}
+
+.order-confirmation-help ul li a:hover {
+	color: var(--gold-color-dark);
+}
+
+.order-confirmation-help-note {
+	margin: 0;
+	font-size: 14px;
+	color: var(--text-color);
+}
+
+.order-confirmation-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	justify-content: center;
+	margin-top: 10px;
+}
+
+@media only screen and (max-width: 767px) {
+	.order-confirmation {
+		padding: 36px 0 60px;
+	}
+
+	.order-confirmation-hero h1 {
+		font-size: 25px;
+	}
+
+	.order-steps {
+		grid-template-columns: 1fr;
+		gap: 22px;
+	}
+
+	.order-step {
+		padding-top: 0;
+		padding-left: 30px;
+	}
+
+	.order-step::before {
+		top: 0;
+		bottom: -22px;
+		left: 7px;
+		right: auto;
+		width: 2px;
+		height: auto;
+	}
+
+	.order-step:last-child::before {
+		display: none;
+	}
+
+	.order-confirmation-actions .btn-default {
+		width: 100%;
+	}
+}
+
+/* .btn-highlighted is the dark-section variant: white border, white text. On the white
+   confirmation page its label was invisible and only the gold arrow showed. This is the
+   light-background secondary: solid brand black, white label. */
+.btn-default.btn-solid {
+	background: var(--primary-color);
+	border-color: var(--primary-color);
+	color: var(--white-color);
+}
+
+.btn-default.btn-solid:hover {
+	color: var(--primary-color);
+}
+
+/* Template anchors inside these lists fall back to the browser's default blue — the only
+   blue on an otherwise black-and-gold site. */
+.order-confirmation-address a {
+	color: var(--primary-color);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.order-confirmation-address a:hover {
+	color: var(--gold-color-dark);
+}
