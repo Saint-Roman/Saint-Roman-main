@@ -100,6 +100,52 @@
         return values.filter(function (v, i) { return values.indexOf(v) === i; });
     }
 
+    // Variant colour is free text typed into the admin's Variants row ("Mustard Yellow", "Blush
+    // White", "peach", ...), then dropped straight into a swatch's `background` as a raw CSS
+    // colour value. A single CSS keyword ("Red", "navy") works fine that way, but any two-word
+    // name is invalid CSS and a browser drops the whole declaration — the swatch renders blank/
+    // white instead of the colour, which is what was happening to "Mustard Yellow".
+    //
+    // EXTENDED_COLOR_NAMES covers the fashion colour words that aren't CSS keywords at all
+    // (mustard, blush, peach, champagne, ...) plus the common two-word names built from them, so
+    // admins can keep typing natural colour names and the swatch still renders. Keyed by the name
+    // lowercased with all whitespace/hyphens/underscores stripped, so "Mustard Yellow",
+    // "mustard-yellow" and "MUSTARD_YELLOW" all hit the same entry.
+    var EXTENDED_COLOR_NAMES = {
+        mustard: '#e1ad01', mustardyellow: '#e1ad01', mustardgold: '#d4af37',
+        blush: '#f2c6c2', blushpink: '#f2c6c2', blushwhite: '#f7ece9', blushred: '#e8918a',
+        peach: '#ffcba4', peachpink: '#ffcba4',
+        nude: '#e3bc9a', champagne: '#f7e7ce', ivory: '#fffff0', cream: '#fffdd0', eggshell: '#f0ead6',
+        charcoal: '#36454f', charcoalgrey: '#36454f', charcoalgray: '#36454f', slate: '#708090',
+        burgundy: '#800020', maroon: '#800000', wine: '#722f37', winered: '#722f37', oxblood: '#4a0404',
+        camel: '#c19a6b', tan: '#d2b48c', khaki: '#c3b091', beige: '#f5f5dc', taupe: '#483c32',
+        rust: '#b7410e', terracotta: '#e2725b', brick: '#cb4154', brickred: '#cb4154',
+        olive: '#808000', oliveGreen: '#556b2f', sage: '#9caf88', sagegreen: '#9caf88', forestgreen: '#228b22',
+        mint: '#aaf0d1', mintgreen: '#98ff98', seafoam: '#93e9be',
+        coral: '#ff7f50', salmon: '#fa8072', turquoise: '#40e0d0', teal: '#008080', tealblue: '#367588',
+        lavender: '#e6e6fa', lilac: '#c8a2c8', plum: '#8e4585', mauve: '#e0b0ff', orchid: '#da70d6',
+        navy: '#000080', navyblue: '#000080', skyblue: '#87ceeb', royalblue: '#4169e1', cobalt: '#0047ab',
+        emerald: '#50c878', emeraldgreen: '#50c878', bottlegreen: '#006a4e',
+        gold: '#ffd700', rosegold: '#b76e79', rose: '#ff007f', dustyrose: '#c08081', dustypink: '#d8a6a6',
+        wheat: '#f5deb3', apricot: '#fbceb1', copper: '#b87333', bronze: '#cd7f32', chocolate: '#7b3f00',
+        offwhite: '#f8f6f0', pearl: '#eae0c8', silver: '#c0c0c0', gunmetal: '#2a3439',
+    };
+
+    // Returns a CSS-safe colour value for `rawColor`: itself if a browser already understands it
+    // as a colour keyword (covers every plain CSS name — "Red", "Black", "white", ...), the
+    // extended fashion-colour lookup above if not, or a neutral grey as a last resort so an
+    // unrecognised name still shows *a* swatch instead of an invisible blank one.
+    function resolveSwatchColor(rawColor) {
+        var probe = new Option().style;
+        probe.color = rawColor;
+        if (probe.color !== '') return rawColor;
+
+        var key = String(rawColor).trim().toLowerCase().replace(/[\s_-]+/g, '');
+        if (EXTENDED_COLOR_NAMES[key]) return EXTENDED_COLOR_NAMES[key];
+
+        return '#cccccc';
+    }
+
     function findVariant(variants, color, size, cupSize) {
         return variants.filter(function (v) {
             return (color === null || v.color === color) &&
@@ -219,17 +265,18 @@
                 colorSection.style.display = '';
                 colorOptions.innerHTML = colors.map(function (color, i) {
                     var safeColor = EllroaText.escapeHtml(color);
+                    var swatchColor = EllroaText.escapeHtml(resolveSwatchColor(color));
                     var isWhite = /^white$/i.test(String(color).trim());
                     // The selected ring (CSS: input:checked + .color-variant) picks up this
                     // swatch's own colour via --swatch-ring-color — except white, which gets a
                     // thin black ring instead of a literally invisible white-on-white one.
-                    var ringColor = isWhite ? '#000000' : safeColor;
+                    var ringColor = isWhite ? '#000000' : swatchColor;
                     // .color-variant's default border (var(--divider-color), a ~10%-opacity
                     // dark tint) reads fine against a saturated swatch, but is still too faint
                     // for white even unselected — override just the border colour for it.
                     var idleBorder = isWhite ? ';border-color:#000000' : '';
                     return '<input type="radio" name="color" id="product-color-' + i + '"' + (color === selectedColor ? ' checked' : '') + '>' +
-                        '<label for="product-color-' + i + '" class="color-variant" style="background:' + safeColor + ';--swatch-ring-color:' + ringColor + idleBorder + '" title="' + safeColor + '"></label>';
+                        '<label for="product-color-' + i + '" class="color-variant" style="background:' + swatchColor + ';--swatch-ring-color:' + ringColor + idleBorder + '" title="' + safeColor + '"></label>';
                 }).join('');
 
                 colors.forEach(function (color, i) {
